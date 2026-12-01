@@ -1322,10 +1322,10 @@
     box.querySelectorAll('input').forEach(i => { i.checked = on.has(i.value); });
   }
   // ── OPENTABLE (1 Dec 2026) ────────────────────────────────────────────
-  // Eat and Drink: paste the restaurant's OpenTable page. On save it goes to
+  // All six forms: paste the restaurant's OpenTable page. On save it goes to
   // bookings/{coll}_{id}, the same document admin-booking.html writes, so the
   // place page shows "Reserve a table" and js/sf-booking.js adds the Partnerize camref.
-  const OT_PREFIXES = ['r', 'd'];
+  const OT_PREFIXES = ['r', 'h', 'd', 's', 'c', 'hl'];
   const otLoaded = {};   // prefix -> the bookings document of the place being edited
   let otCamref = null;   // null = not loaded yet, '' = not set in admin-booking.html
   function otPlaceName(p) { return (document.getElementById(p + 'Name') || {}).value || ''; }
