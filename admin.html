@@ -1080,6 +1080,7 @@
   import { BRAND_UID, isUnlocked, markUnlocked, lockAdmin, passwordUnlock, unlockError, watchAdminLock, safeNext } from "./js/sf-admin.js?v=6";
   import { setupAutofill, autofillExtras, clearAutofill, cityTag, fillFromWish } from "./js/sf-autofill.js?v=3";
   import { GO_FOR, cleanGoFor } from "./js/sf-gofor.js?v=3";
+  import { safeUrl, isOpentable, opentableSearchUrl, readOpentableSetting, loadPartners, bookingId } from "./js/sf-booking.js?v=4";
 
 
   const firebaseConfig = {
@@ -1320,6 +1321,97 @@
     const on = new Set(cleanGoFor(list));
     box.querySelectorAll('input').forEach(i => { i.checked = on.has(i.value); });
   }
+  // ── OPENTABLE (1 Dec 2026) ────────────────────────────────────────────
+  // Eat and Drink: paste the restaurant's OpenTable page. On save it goes to
+  // bookings/{coll}_{id}, the same document admin-booking.html writes, so the
+  // place page shows "Reserve a table" and js/sf-booking.js adds the Partnerize camref.
+  const OT_PREFIXES = ['r', 'd'];
+  const otLoaded = {};   // prefix -> the bookings document of the place being edited
+  let otCamref = null;   // null = not loaded yet, '' = not set in admin-booking.html
+  function otPlaceName(p) { return (document.getElementById(p + 'Name') || {}).value || ''; }
+  function otCity(p) {
+    const c = document.getElementById(p + 'City');
+    if (c) return c.value || '';
+    const row = document.querySelector(`#${p}Locations .loc-city`);
+    return row ? row.value : '';
+  }
+  function otHint(p) {
+    const el = document.getElementById(p + 'Opentable'), hint = document.getElementById(p + 'OpentableHint');
+    if (!el || !hint) return;
+    const v = el.value.trim(), href = safeUrl(v);
+    if (!v) { hint.textContent = 'Leeg laten als de plek niet op OpenTable staat.'; hint.style.color = 'var(--muted)'; return; }
+    if (!href || !isOpentable(href)) { hint.textContent = 'Dit is geen OpenTable-link. Plak het adres van de restaurantpagina op opentable.com.'; hint.style.color = '#c33'; return; }
+    hint.style.color = '#1A5C2E';
+    hint.textContent = otCamref === ''
+      ? '✓ OpenTable-link. Let op: je OpenTable-partnercode staat nog niet in Booking, dus nog geen commissie.'
+      : '✓ OpenTable-link. Op de plekpagina komt "Reserve a table", met jouw partnercode erin.';
+  }
+  OT_PREFIXES.forEach(p => {
+    const after = document.getElementById(p + 'GoFor');
+    if (!after || document.getElementById(p + 'Opentable')) return;
+    const box = document.createElement('div');
+    box.className = 'form-group';
+    box.innerHTML = `<label class="form-label" for="${p}Opentable">Reserveren via OpenTable (mag leeg)</label>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+        <input class="form-input" type="url" id="${p}Opentable" maxlength="500" placeholder="https://www.opentable.com/r/…" style="flex:1 1 260px;">
+        <button type="button" id="${p}OpentableFind" style="background:none;border:1px dashed #D4521A;color:#D4521A;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:12px;font-weight:600;">🔎 Zoek op OpenTable</button>
+      </div>
+      <p id="${p}OpentableHint" style="font-size:12px;color:var(--muted);margin-top:4px;">Leeg laten als de plek niet op OpenTable staat.</p>`;
+    (after.closest('.form-group') || after.parentElement).insertAdjacentElement('afterend', box);
+    document.getElementById(p + 'Opentable').addEventListener('input', () => otHint(p));
+    document.getElementById(p + 'OpentableFind').addEventListener('click', () => {
+      const q = [otPlaceName(p).trim(), otCity(p).trim()].filter(Boolean).join(' ');
+      if (!q) { showToast('Vul eerst de naam van de plek in.'); return; }
+      window.open(opentableSearchUrl(q), '_blank', 'noopener');
+    });
+  });
+  loadPartners(db).then(pr => { otCamref = readOpentableSetting(pr && pr.opentable); OT_PREFIXES.forEach(otHint); });
+  // Read before saving: '' = no link, null = this form has no OpenTable field.
+  function opentableOf(prefix) {
+    const el = document.getElementById(prefix + 'Opentable');
+    if (!el) return null;
+    const v = el.value.trim();
+    if (!v) return '';
+    const href = safeUrl(v);
+    if (!href || !isOpentable(href)) throw new Error('De OpenTable-link klopt niet. Plak het adres van de restaurantpagina op opentable.com, of maak het veld leeg.');
+    return href.slice(0, 500);
+  }
+  function setOpentable(prefix, url) {
+    const el = document.getElementById(prefix + 'Opentable');
+    if (!el) return;
+    el.value = url || '';
+    otHint(prefix);
+  }
+  async function loadOpentableFor(prefix, coll, id) {
+    delete otLoaded[prefix];
+    setOpentable(prefix, '');
+    if (!document.getElementById(prefix + 'Opentable')) return;
+    try {
+      const snap = await getDoc(doc(db, 'bookings', bookingId(`${coll}/${id}`)));
+      if (!snap.exists()) return;
+      otLoaded[prefix] = snap.data();
+      if (otLoaded[prefix].kind !== 'none' && isOpentable(otLoaded[prefix].url)) setOpentable(prefix, otLoaded[prefix].url);
+    } catch (e) { console.log('OpenTable link could not load:', e.code || e); }
+  }
+  // After the place itself is saved. A failure here never undoes the place.
+  async function saveOpentable(prefix, coll, id, placeName, url) {
+    if (url === null) return;
+    const before = otLoaded[prefix];
+    delete otLoaded[prefix];
+    const ref = doc(db, 'bookings', bookingId(`${coll}/${id}`));
+    try {
+      if (url) {
+        await setDoc(ref, { placeKey: `${coll}/${id}`, placeName: String(placeName || '').slice(0, 120), kind: 'table', url, partner: false, partnerName: '', updatedAt: serverTimestamp() });
+      } else if (before && before.kind !== 'none' && isOpentable(before.url)) {
+        // The field was emptied while editing: only an OpenTable link goes, never another link set in Booking.
+        await deleteDoc(ref);
+      }
+    } catch (e) {
+      console.log('OpenTable link not saved:', e);
+      setTimeout(() => showToast('De plek is opgeslagen, maar de OpenTable-link niet. Zet hem via 🛎️ Booking.'), 3200);
+    }
+  }
+
   function videoOf(prefix) {
     const el = document.getElementById(prefix + 'Video');
     if (!el) return null;
@@ -1411,6 +1503,9 @@
         if (el) el.value = r.photoUrl || '';
       }
 
+      // The OpenTable link from bookings/{coll}_{id} (Eat and Drink only).
+      await loadOpentableFor(cfg.prefix, coll, id);
+
       // Switch button into "update" mode
       window.editingId[cfg.prefix] = { coll, id };
       const btn = document.getElementById(cfg.publishBtnId);
@@ -1448,6 +1543,8 @@
     if (bar) bar.style.display = 'none';
     clearPhotos(prefix);
     clearAutofill(prefix);
+    delete otLoaded[prefix];
+    setOpentable(prefix, '');
     showToast('Bewerken geannuleerd.');
   };
 
@@ -1462,9 +1559,12 @@
     if (video !== null) data.reviewVideo = video;
     const goFor = goForOf(prefix);
     if (goFor !== null) data.goFor = goFor;
+    const otUrl = opentableOf(prefix);
     const editing = window.editingId[prefix];
     if (editing && editing.coll === coll) {
       await updateDoc(doc(db, coll, editing.id), data);
+      await saveOpentable(prefix, coll, editing.id, data.name, otUrl);
+      setOpentable(prefix, '');
       clearAutofill(prefix);
       delete window.editingId[prefix];
       const cfg = EDIT_CONFIG[coll];
@@ -1472,14 +1572,17 @@
       if (btn) btn.textContent = cfg.publishLabel;
       const bar = document.getElementById(prefix + 'EditCancelBar');
       if (bar) bar.style.display = 'none';
-      return { updated: true };
+      return { updated: true, id: editing.id };
     } else {
-      await addDoc(collection(db, coll), { ...data, createdAt: serverTimestamp() });
+      const added = await addDoc(collection(db, coll), { ...data, createdAt: serverTimestamp() });
+      delete otLoaded[prefix];
+      await saveOpentable(prefix, coll, added.id, data.name, otUrl);
+      setOpentable(prefix, '');
       clearAutofill(prefix);
       const vEl = document.getElementById(prefix + 'Video');
       if (vEl) vEl.value = '';
       setGoFor(prefix, []);
-      return { updated: false };
+      return { updated: false, id: added.id };
     }
   }
 
