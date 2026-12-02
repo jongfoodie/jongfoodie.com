@@ -969,6 +969,21 @@
    ]
   },
   {
+   "slug": "dinner-den-haag",
+   "url": "/best/dinner-den-haag/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Dinner",
+   "dishKind": "",
+   "dest": "Den Haag",
+   "destSlug": "den-haag",
+   "country": "Netherlands",
+   "title": "Best Dinner Spots in Den Haag",
+   "places": [
+    "reviews/Nvoipq3Cb0m164DY68v5"
+   ]
+  },
+  {
    "slug": "dinner-kerkrade",
    "url": "/best/dinner-kerkrade/",
    "kind": "tag",
@@ -1389,6 +1404,21 @@
    ]
   },
   {
+   "slug": "lunch-den-haag",
+   "url": "/best/lunch-den-haag/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Lunch",
+   "dishKind": "",
+   "dest": "Den Haag",
+   "destSlug": "den-haag",
+   "country": "Netherlands",
+   "title": "Best Lunch Spots in Den Haag",
+   "places": [
+    "reviews/Nvoipq3Cb0m164DY68v5"
+   ]
+  },
+  {
    "slug": "luxury-amsterdam",
    "url": "/best/luxury-amsterdam/",
    "kind": "tag",
@@ -1611,6 +1641,21 @@
    "title": "Best Ramen in Amsterdam",
    "places": [
     "reviews/sKiawQ3Rxhr1gs4VJZ9j"
+   ]
+  },
+  {
+   "slug": "restaurants-den-haag",
+   "url": "/best/restaurants-den-haag/",
+   "kind": "cat",
+   "cat": "eat",
+   "tag": "",
+   "dishKind": "",
+   "dest": "Den Haag",
+   "destSlug": "den-haag",
+   "country": "Netherlands",
+   "title": "Best Restaurants in Den Haag",
+   "places": [
+    "reviews/Nvoipq3Cb0m164DY68v5"
    ]
   },
   {
@@ -2075,6 +2120,7 @@
    "country": "",
    "title": "Best Restaurants Worldwide",
    "places": [
+    "reviews/Nvoipq3Cb0m164DY68v5",
     "reviews/8OZrZVTWjYxCidYDCtto",
     "reviews/V6smAGuczzTNS1VAM7Nw",
     "reviews/x9QF2yqsWHnNFYT8xaro",
