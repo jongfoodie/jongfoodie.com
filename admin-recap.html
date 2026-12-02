@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Wrapped | Strong Foodie admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FAF7F2; --warm-white: #FFFDF9; --ink: #1A1208; --ink-soft: #3D2F1A;
+    --muted: #7A6A56; --border: rgba(26,18,8,0.12); --accent: #D4521A;
+    --accent-pale: #FBF3EF; --gold: #C8901A; --green: #2D5A3D;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); font-size: 15px; line-height: 1.6; }
+  .top { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; min-height: 58px; flex-wrap: wrap; }
+  .top h1 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+  .top h1 span { color: var(--accent); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.15em; margin-left: 6px; }
+  .top nav { margin-left: auto; display: flex; gap: 1.1rem; }
+  .top nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; white-space: nowrap; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+  .msg { max-width: 460px; margin: 4rem auto; text-align: center; color: var(--ink-soft); line-height: 1.6; }
+  .msg h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .msg a { color: var(--accent); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .head h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1.15; }
+  .head p { color: var(--muted); font-size: 14px; }
+  .lab { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 1.4rem 0 0.5rem; }
+  select, input[type=text] { border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font: 15px 'DM Sans', sans-serif; background: #fff; color: var(--ink); outline: none; }
+  select:focus, input:focus { border-color: var(--accent); }
+  .rc-type { display: flex; gap: 1rem; align-items: center; background: var(--ink); color: #fff; border-radius: 18px; padding: 1.2rem 1.4rem; }
+  .rc-type .lab { color: rgba(255,255,255,0.55); margin: 0 0 0.15rem; }
+  .rc-type h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; line-height: 1.2; color: #F2A27E; }
+  .rc-type p { color: rgba(255,255,255,0.75); font-size: 14.5px; }
+  .rc-emoji { font-size: 44px; }
+  .rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; }
+  .rc-stat { position: relative; background: var(--warm-white); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; min-width: 0; }
+  .rc-stat.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rc-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .rc-lab { font-weight: 700; }
+  .small { font-size: 13px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .pick { display: flex; align-items: center; gap: 6px; margin-top: 0.5rem; font-size: 12.5px; color: var(--ink-soft); cursor: pointer; }
+  .pick input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .rc-fav { background: var(--accent-pale); border-radius: 16px; padding: 0.2rem 1.2rem 1.1rem; }
+  .rc-favname { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; overflow-wrap: anywhere; }
+  .rc-stars { color: var(--gold); letter-spacing: 2px; }
+  .cats { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
+  .cats li { display: flex; align-items: center; gap: 0.5rem; background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.8rem; }
+  .cats b { margin-left: auto; font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .cats li.zero { opacity: 0.55; }
+  .cats li.total { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cats li.total b { color: #F2A27E; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+  .share { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start; }
+  .share canvas { display: block; width: 100%; max-width: 300px; height: auto; aspect-ratio: 9 / 16; border-radius: 16px; box-shadow: 0 12px 32px rgba(26,18,8,0.18); }
+  .share-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
+  .btn { display: inline-flex; align-items: center; font: 600 14px 'DM Sans', sans-serif; padding: 10px 18px; border-radius: 22px; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn-main { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .field { margin-bottom: 0.9rem; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-bottom: 0.3rem; }
+  .field input { width: 100%; }
+  @media (max-width: 700px) {
+    .wrap { padding: 1rem 16px; }
+    .top { padding: 0.7rem 16px; }
+    .top nav { margin-left: 0; width: 100%; overflow-x: auto; }
+    .two, .share { grid-template-columns: 1fr; }
+    .share canvas { max-width: 260px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Strong Foodie <span>WRAPPED</span></h1>
+  <nav><a href="admin.html">← Admin</a><a href="admin-stats.html">📊 Stats</a><a href="recap.html">Jouw ledenjaar</a></nav>
+</header>
+<main class="wrap" id="root"><p class="msg">Account controleren…</p></main>
+
+<script>
+  function sfStars(n){const r=Math.round((Number(n)||0)*2)/2,f=Math.floor(r),h=r-f?1:0;return '★'.repeat(f)+(h?'½':'')+'☆'.repeat(5-f-h);}
+</script>
+<script type="module">
+  // Admin Wrapped (2 Dec 2026): the year of Strong Foodie itself, for the admin who is
+  // signed in, with their name on a story image (1080 × 1920) to share. Members have
+  // their own year in recap.html. Only admins can open this: views are admin-only.
+  // The page is Dutch (admin); the image is English, because it is shared publicly.
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { CATS, esc, toDate, loadPlaces, placeKey } from "./js/sf-places.js?v=7";
+  import { BRAND_UID, requireUnlock, nextLink } from "./js/sf-admin.js?v=6";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyB_9UbXbYdY-TkYPLURESIkKAFLfYfwD3U",
+    authDomain: "jongfoodie.firebaseapp.com",
+    projectId: "jongfoodie",
+    storageBucket: "jongfoodie.firebasestorage.app",
+    messagingSenderId: "1006154240382",
+    appId: "1:1006154240382:web:45dc5562f8205364aa232f"
+  });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const root = document.getElementById('root');
+  const NOW = new Date().getFullYear();
+  const askY = parseInt(new URLSearchParams(location.search).get('y') || '', 10);
+  const YEAR = askY >= 2024 && askY <= NOW ? askY : NOW;
+  const MAX_TILES = 6;
+
+  // The favourite category of the year, the same types as the member recap.
+  const TYPES = {
+    eat: ['The Restaurant Hunter', 'Always on the lookout for the next great plate.'],
+    drink: ['The Bar Hopper', 'Knows where the good drinks are.'],
+    shop: ['The Market Explorer', 'Delis, bakeries and shops: found them all.'],
+    culture: ['The Culture Lover', 'Museums and shows between the meals.'],
+    health: ['The Fit Foodie', 'Train hard, eat well.'],
+    stay: ['The Hotel Taster', 'Great stays, great breakfasts.'],
+  };
+  const inYear = v => { const d = toDate(v); return !!d && d.getFullYear() === YEAR; };
+  const read = (label, q) => getDocs(q).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(e => { console.log(label + ' niet gelezen:', e.code || e); return null; });
+  const nl = n => Number(n || 0).toLocaleString('nl-NL');
+  const en = n => Number(n || 0).toLocaleString('en-US');
+
+  async function compute() {
+    const [loaded, profiles, uReviews, uPlaces, highlights, views] = await Promise.all([
+      loadPlaces(db),
+      read('leden', collection(db, 'profiles')),
+      read('ledenreviews', collection(db, 'userReviews')),
+      read('plekken van leden', collection(db, 'userPlaces')),
+      read('highlights', collection(db, 'highlights')),
+      read('weergaven', query(collection(db, 'views'), where('month', '>=', `${YEAR}-01`), where('month', '<=', `${YEAR}-12`))),
+    ]);
+    const catalog = loaded.catalog || [];
+    const byKey = new Map((loaded.all || []).map(p => [placeKey(p), p]));
+    // Strong Foodie's own places published this year (members' places are counted apart).
+    const mine = catalog.filter(p => p.created && p.created.getFullYear() === YEAR);
+    const cityCount = new Map(), countries = new Set(), catCount = {};
+    mine.forEach(p => {
+      if (p.destination) cityCount.set(p.destination, (cityCount.get(p.destination) || 0) + 1);
+      if (p.country) countries.add(p.country);
+      catCount[p.cat] = (catCount[p.cat] || 0) + 1;
+    });
+    const topCities = [...cityCount.entries()].sort((a, b) => b[1] - a[1]).map(c => c[0]);
+    const topCat = Object.keys(catCount).sort((a, b) => catCount[b] - catCount[a])[0] || '';
+    const fav = mine.filter(p => p.rating).sort((a, b) => (b.rating - a.rating) || (b.created - a.created))[0] || null;
+    const five = mine.filter(p => p.rating >= 5).length;
+
+    let pageViews = null, bookClicks = null, topViewed = null;
+    if (views) {
+      const rows = views.filter(v => String(v.month || '').startsWith(YEAR + '-'));
+      pageViews = rows.reduce((a, v) => a + (v.type === 'book' ? 0 : Number(v.count) || 0), 0);
+      bookClicks = rows.reduce((a, v) => a + (v.type === 'book' ? Number(v.count) || 0 : 0), 0);
+      const per = new Map();
+      rows.filter(v => v.type === 'place' && byKey.has(v.ref)).forEach(v => per.set(v.ref, (per.get(v.ref) || 0) + (Number(v.count) || 0)));
+      const best = [...per.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best) topViewed = { place: byKey.get(best[0]), views: best[1] };
+    }
+    const count = (list, field = 'createdAt') => list ? list.filter(x => inYear(x[field])).length : null;
+    return {
+      places: mine.length, cities: cityCount.size, topCities, countries: countries.size, topCat, catCount, fav, five,
+      members: count(profiles), memberReviews: count(uReviews), memberSpots: count(uPlaces), highlights: count(highlights),
+      pageViews, bookClicks, topViewed,
+    };
+  }
+
+  // [key, label on the page, label on the image, value, line under it]
+  function statsOf(x) {
+    return [
+      ['places', 'Plekken gereviewd', 'Places reviewed', x.places, 'door Strong Foodie, dit jaar gepubliceerd'],
+      ['cities', 'Steden', 'Cities', x.cities, x.topCities.slice(0, 3).join(', ')],
+      ['countries', 'Landen', 'Countries', x.countries, ''],
+      ['views', 'Paginaweergaven', 'Page views', x.pageViews, 'op strongfoodie.com'],
+      ['members', 'Nieuwe leden', 'New members', x.members, 'accounts aangemaakt'],
+      ['memberReviews', 'Ledenreviews', 'Member reviews', x.memberReviews, 'geschreven door leden'],
+      ['memberSpots', 'Plekken van leden', 'Member spots', x.memberSpots, 'toegevoegd door leden'],
+      ['highlights', 'Highlights', 'Highlights', x.highlights, "foto's en video's van leden"],
+      ['five', '5 sterren', 'Five-star places', x.five, 'plekken met 5 sterren'],
+      ['clicks', 'Klikken op Reserveren', 'Booking clicks', x.bookClicks, 'Reserve- en Book-knoppen'],
+    ].filter(s => typeof s[3] === 'number' && s[3] > 0);
+  }
+
+  let X = null, STATS = [], picked = new Set(), showFav = true, name = '';
+
+  function draw() {
+    STATS = statsOf(X);
+    if (!STATS.length) {
+      root.innerHTML = `<div class="msg"><h2>${YEAR} is nog leeg</h2><p>Er zijn nog geen plekken of cijfers voor dit jaar.</p></div>`;
+      return;
+    }
+    // On the image by default: the first six, but booking clicks stay private unless you tick them.
+    picked = new Set(STATS.filter(s => s[0] !== 'clicks').slice(0, MAX_TILES).map(s => s[0]));
+    const t = TYPES[X.topCat];
+    const years = []; for (let y = NOW; y >= 2024; y--) years.push(y);
+    root.innerHTML = `
+      <div class="head">
+        <div><h2>${esc(name)}'s ${YEAR} bij Strong Foodie</h2><p>Het jaar van Strong Foodie, met jouw naam op de afbeelding.</p></div>
+        <select id="year" aria-label="Jaar">${years.map(y => `<option value="${y}"${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select>
+      </div>
+      ${t ? `<section class="rc-type"><span class="rc-emoji">${CATS[X.topCat].emoji}</span><div><p class="lab">Type van het jaar</p><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div></section>` : ''}
+      <span class="lab">Cijfers · vink aan wat op de afbeelding komt (max. ${MAX_TILES})</span>
+      <section class="rc-grid" id="grid">${STATS.map(([k, l, , v, sub]) => `
+        <div class="rc-stat${picked.has(k) ? ' on' : ''}" data-k="${k}">
+          <p class="rc-num">${nl(v)}</p><p class="rc-lab">${esc(l)}</p>${sub ? `<p class="small">${esc(sub)}</p>` : ''}
+          <label class="pick"><input type="checkbox" value="${k}"${picked.has(k) ? ' checked' : ''}> Op de afbeelding</label>
+        </div>`).join('')}</section>
+      <span class="lab">Reviews van Strong Foodie per categorie</span>
+      <ul class="cats">${Object.keys(CATS).map(k => `<li class="${X.catCount[k] ? '' : 'zero'}"><span>${CATS[k].emoji}</span><span>${esc(CATS[k].label)}</span><b>${nl(X.catCount[k] || 0)}</b></li>`).join('')}<li class="total"><span>Totaal</span><b>${nl(X.places)}</b></li></ul>
+      <p class="small" style="margin-top:0.4rem;">Geteld op de dag dat de review op de site kwam. Ledenreviews staan apart hierboven.</p>
+      <div class="two">
+        ${X.fav ? `<section class="rc-fav"><span class="lab">Favoriet van ${YEAR}</span><p class="rc-favname">${esc(X.fav.name)}</p><p class="rc-stars">${sfStars(X.fav.rating)}</p><label class="pick"><input type="checkbox" id="favPick" checked> Op de afbeelding</label></section>` : ''}
+        ${X.topViewed ? `<section class="rc-fav" style="background:var(--warm-white);border:1px solid var(--border);"><span class="lab">Meest bekeken plek</span><p class="rc-favname">${esc(X.topViewed.place.name)}</p><p class="small">${nl(X.topViewed.views)} weergaven in ${YEAR}</p></section>` : ''}
+      </div>
+      <span class="lab">Delen</span>
+      <section class="share">
+        <canvas id="rcCanvas" width="1080" height="1920" aria-label="Story-afbeelding van ${YEAR}"></canvas>
+        <div>
+          <div class="field"><label for="nameIn">Naam op de afbeelding</label><input type="text" id="nameIn" maxlength="30" value="${esc(name)}"></div>
+          <p class="small">Een story voor Instagram (1080 × 1920), in het Engels. Alleen cijfers die je aanvinkt komen erop.</p>
+          <div class="share-row"><button class="btn btn-main" type="button" id="rcShare" hidden>Delen</button><a class="btn" id="rcSave" download="strong-foodie-wrapped-${YEAR}.png" href="#">Afbeelding opslaan</a></div>
+        </div>
+      </section>`;
+    document.getElementById('year').addEventListener('change', e => { location.search = '?y=' + e.target.value; });
+    document.getElementById('grid').addEventListener('change', e => {
+      const box = e.target.closest('input[type=checkbox]'); if (!box) return;
+      if (box.checked && picked.size >= MAX_TILES) { box.checked = false; return; }
+      box.checked ? picked.add(box.value) : picked.delete(box.value);
+      box.closest('.rc-stat').classList.toggle('on', box.checked);
+      repaint();
+    });
+    const fp = document.getElementById('favPick');
+    if (fp) fp.addEventListener('change', () => { showFav = fp.checked; repaint(); });
+    let tm; document.getElementById('nameIn').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { name = e.target.value.trim(); repaint(); }, 250); });
+    repaint();
+  }
+
+  let lastUrl = '';
+  async function repaint() {
+    const canvas = document.getElementById('rcCanvas');
+    await paint(canvas);
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      if (lastUrl) URL.revokeObjectURL(lastUrl);
+      lastUrl = URL.createObjectURL(blob);
+      document.getElementById('rcSave').href = lastUrl;
+      const file = new File([blob], `strong-foodie-wrapped-${YEAR}.png`, { type: 'image/png' });
+      const share = document.getElementById('rcShare');
+      const can = navigator.canShare && navigator.canShare({ files: [file] });
+      share.hidden = !can;
+      share.onclick = can ? () => navigator.share({ files: [file], title: `${YEAR} at Strong Foodie` }).catch(() => {}) : null;
+    }, 'image/png');
+  }
+
+  async function paint(canvas) {
+    try { await document.fonts.ready; await Promise.all([document.fonts.load('700 120px "Playfair Display"'), document.fonts.load('500 40px "DM Sans"')]); } catch (e) {}
+    const c = canvas.getContext('2d');
+    const W = 1080, H = 1920;
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#1A1208'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#D4521A'; c.beginPath(); c.arc(W - 40, 180, 300, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FAF7F2';
+    c.font = '500 40px "DM Sans", sans-serif'; c.fillText('STRONG FOODIE · WRAPPED', 90, 150);
+    c.font = '700 150px "Playfair Display", Georgia, serif'; c.fillText(String(YEAR), 90, 360);
+    c.font = '500 52px "DM Sans", sans-serif'; c.fillStyle = 'rgba(250,247,242,0.75)';
+    c.fillText(fit(c, name ? `${name}'s year` : 'Our year', 790), 90, 450);
+    const t = TYPES[X.topCat];
+    let y = 560;
+    if (t) { c.fillStyle = '#D4521A'; c.font = '700 64px "Playfair Display", Georgia, serif'; c.fillText(t[0], 90, y); y += 40; }
+    const tiles = STATS.filter(s => picked.has(s[0])).slice(0, MAX_TILES);
+    tiles.forEach((s, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const tx = 90 + col * 470, ty = y + 50 + row * 300;
+      c.fillStyle = 'rgba(250,247,242,0.08)'; roundRect(c, tx, ty, 430, 260, 28); c.fill();
+      c.fillStyle = '#FAF7F2';
+      let size = 120; const num = en(s[3]);
+      do { c.font = `700 ${size}px "Playfair Display", Georgia, serif`; size -= 6; } while (c.measureText(num).width > 360 && size > 50);
+      c.fillText(num, tx + 36, ty + 150);
+      c.fillStyle = 'rgba(250,247,242,0.7)'; c.font = '500 40px "DM Sans", sans-serif'; c.fillText(fit(c, s[2], 360), tx + 40, ty + 215);
+    });
+    y += 50 + Math.ceil(tiles.length / 2) * 300 + 30;
+    if (X.fav && showFav && y < H - 330) {
+      c.fillStyle = 'rgba(250,247,242,0.7)'; c.font = '500 38px "DM Sans", sans-serif'; c.fillText('FAVOURITE OF THE YEAR', 90, y);
+      c.fillStyle = '#FAF7F2'; c.font = '700 64px "Playfair Display", Georgia, serif'; c.fillText(fit(c, X.fav.name, 900), 90, y + 80);
+      c.fillStyle = '#E8A23A'; c.font = '500 52px "DM Sans", sans-serif'; c.fillText(sfStars(X.fav.rating).replace(/☆/g, ''), 90, y + 150);
+    }
+    c.fillStyle = '#D4521A'; c.fillRect(90, H - 170, 120, 8);
+    c.fillStyle = '#FAF7F2'; c.font = '500 44px "DM Sans", sans-serif'; c.fillText('strongfoodie.com', 90, H - 100);
+    return canvas;
+  }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function fit(c, text, max) { let t = String(text); while (t.length > 3 && c.measureText(t).width > max) t = t.slice(0, -2); return t === String(text) ? t : t.trim() + '…'; }
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) { root.innerHTML = `<div class="msg"><h2>Eerst inloggen</h2><p>Deze pagina is alleen voor Strong Foodie. <a href="${nextLink()}">Log in op de adminpagina</a>, dan kom je hier terug.</p></div>`; return; }
+    let admin = user.uid === BRAND_UID;
+    try { const t = await user.getIdTokenResult(); admin = admin || (t.claims && t.claims.admin === true); } catch (e) {}
+    if (!admin) { root.innerHTML = `<div class="msg"><h2>Alleen voor Strong Foodie</h2><p>Je eigen jaar als lid staat op <a href="recap.html">Your year</a>.</p></div>`; return; }
+    if (!(await requireUnlock(auth, user))) return;
+    root.innerHTML = `<p class="msg">${YEAR} tellen…</p>`;
+    // The name of whoever is signed in: their profile name, else the account name.
+    try { const s = await getDoc(doc(db, 'profiles', user.uid)); name = (s.exists() && String(s.data().displayName || '').trim()) || ''; } catch (e) {}
+    name = (name || String(user.displayName || '').trim() || 'Strong Foodie').slice(0, 30);
+    try { X = await compute(); draw(); }
+    catch (e) { console.log('Wrapped error:', e); root.innerHTML = '<div class="msg"><h2>Kon niet laden</h2><p>Ververs de pagina.</p></div>'; }
+  });
+</script>
+<script src="js/sf-admin-nav.js?v=2" defer></script>
+</body>
+</html>

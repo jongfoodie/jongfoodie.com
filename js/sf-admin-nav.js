@@ -36,6 +36,7 @@
     ['Cijfers', [
       ['admin-stats.html', '📊', 'Statistieken'],
       ['admin-report.html', '📈', 'Rapport per plek'],
+      ['admin-recap.html', '🎁', 'Wrapped'],
       ['admin-export.html', '⬇️', 'Export']]],
     ['Instellingen', [['admin.html#socialSettings', '⚙️', 'Social accounts']]]
   ];
