@@ -183,6 +183,7 @@
 <div class="admin-nav">
   <h1>Strong Foodie <span>ADMIN</span></h1>
   <a href="admin-stats.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-left:auto;margin-right:16px;">📊 Stats</a>
+  <a href="admin-recap.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🎁 Wrapped</a>
   <a href="list-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🏆 Lists</a>
   <a href="guide-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">📖 Guides</a>
   <a href="dish-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🍴 Dishes</a>
@@ -1151,39 +1152,29 @@
     // legacy no-op kept for any old inline handlers
   };
 
-  // Draws a photo (a File, or a data URL already stored) as a JPEG of at most max px.
-  function encodePhoto(src, max = 1200, quality = 0.82) {
+  async function uploadPhotoFile(file) {
     return new Promise((resolve, reject) => {
-      const draw = url => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
+          const MAX = 1200;
           let w = img.width, h = img.height;
-          if (w > max) { h = Math.round(h * max / w); w = max; }
-          if (h > max) { w = Math.round(w * max / h); h = max; }
+          if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+          if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
         };
         img.onerror = reject;
-        img.src = url;
+        img.src = e.target.result;
       };
-      if (typeof src === 'string') { draw(src); return; }
-      const reader = new FileReader();
-      reader.onload = e => draw(e.target.result);
       reader.onerror = reject;
-      reader.readAsDataURL(src);
+      reader.readAsDataURL(file);
     });
   }
-  const uploadPhotoFile = file => encodePhoto(file);
-
-  // Photos live inside the place's own document, and Firestore allows 1 MB per document.
-  // The first photo is stored twice (photoUrl and photos[0]). Photos together may use about
-  // 900 KB; if they need more, all photos are made smaller step by step (1 Dec 2026).
-  const PHOTO_BUDGET = 900000;
-  const PHOTO_STEPS = [[1000, 0.8], [900, 0.76], [800, 0.72], [700, 0.7], [600, 0.68]];
-  const photoBytes = list => list.reduce((n, s) => n + s.length, 0) + (list[0] ? list[0].length : 0);
 
   // Uploads all selected photos for a prefix, returns array of base64 strings.
   // Shows progress on the given progress bar element ids.
@@ -1193,20 +1184,12 @@
     const wrap = document.getElementById(progressWrapId);
     const bar = document.getElementById(progressBarId);
     if (wrap) wrap.style.display = 'block';
-    let results = [];
+    const results = [];
     for (let i = 0; i < photos.length; i++) {
       // Already-uploaded photos (loaded during Edit) don't need re-encoding
       const base64 = photos[i].existingBase64 || await uploadPhotoFile(photos[i].file);
       results.push(base64);
       if (bar) bar.style.width = Math.round(((i + 1) / photos.length) * 100) + '%';
-    }
-    if (photoBytes(results) > PHOTO_BUDGET) {
-      for (const [max, q] of PHOTO_STEPS) {
-        results = await Promise.all(photos.map((p, i) => encodePhoto(p.file || p.existingBase64, max, q)));
-        if (photoBytes(results) <= PHOTO_BUDGET) break;
-      }
-      if (photoBytes(results) > PHOTO_BUDGET) throw new Error('De foto\'s zijn samen te groot, ook verkleind. Haal er een weg en probeer het opnieuw.');
-      showToast('De foto\'s waren samen te groot en zijn iets kleiner gemaakt, zodat ze passen.');
     }
     return results;
   }
