@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Reels | Strong Foodie admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --cream: #FAF7F2; --warm-white: #FFFDF9; --ink: #1A1208; --ink-soft: #3D2F1A; --muted: #7A6A56; --border: rgba(26,18,8,0.12); --accent: #D4521A; --accent-pale: #FBF3EF; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); font-size: 15px; line-height: 1.55; }
+  .top { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; min-height: 58px; flex-wrap: wrap; }
+  .top h1 { font-family: 'Playfair Display', serif; font-size: 20px; }
+  .top h1 span { color: var(--accent); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.15em; margin-left: 6px; }
+  .top nav { margin-left: auto; display: flex; gap: 1.1rem; }
+  .top nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+  .msg { max-width: 460px; margin: 4rem auto; text-align: center; color: var(--ink-soft); }
+  .msg h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .msg a { color: var(--accent); }
+  h2.title { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+  .lead { color: var(--muted); margin: 0.2rem 0 1.2rem; }
+  .lab { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 1.2rem 0 0.45rem; }
+  input[type=text], input[type=search], select { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font: 15px 'DM Sans', sans-serif; background: #fff; color: var(--ink); outline: none; }
+  input:focus, select:focus { border-color: var(--accent); }
+  .list { list-style: none; display: grid; gap: 0.4rem; max-height: 420px; overflow-y: auto; margin-top: 0.6rem; }
+  .list button { width: 100%; display: flex; align-items: center; gap: 0.7rem; text-align: left; background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; font: inherit; color: inherit; cursor: pointer; }
+  .list button:hover { border-color: var(--accent); }
+  .list img, .list .ph { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #EFE8DD; display: grid; place-items: center; }
+  .list small { display: block; color: var(--muted); font-size: 12.5px; }
+  .tag { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .editor { display: grid; grid-template-columns: 300px 1fr; gap: 1.6rem; align-items: start; }
+  .editor canvas, .editor video { display: block; width: 100%; max-width: 300px; aspect-ratio: 9 / 16; height: auto; border-radius: 16px; background: #000; box-shadow: 0 12px 32px rgba(26,18,8,0.18); }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.5rem; }
+  .photos label { position: relative; display: block; cursor: pointer; }
+  .photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; border: 3px solid transparent; display: block; }
+  .photos input { position: absolute; opacity: 0; }
+  .photos input:checked + img { border-color: var(--accent); }
+  .photos b { position: absolute; top: 6px; left: 6px; background: var(--accent); color: #fff; font-size: 12px; border-radius: 10px; padding: 0 7px; }
+  .photos .bad img { opacity: 0.35; }
+  .photos .bad::after { content: 'Kan niet in video'; position: absolute; left: 4px; right: 4px; bottom: 6px; font-size: 10.5px; text-align: center; color: #9A2A0A; font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; font: 600 14px 'DM Sans', sans-serif; padding: 10px 18px; border-radius: 22px; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn-main { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn[disabled] { opacity: 0.5; cursor: default; }
+  .small { font-size: 13px; color: var(--muted); }
+  .warn { font-size: 13px; color: #9A2A0A; }
+  .file { position: relative; overflow: hidden; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  @media (max-width: 720px) {
+    .wrap { padding: 1rem 16px; }
+    .editor, .two { grid-template-columns: 1fr; }
+    .editor canvas, .editor video { max-width: 240px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Strong Foodie <span>REELS</span></h1>
+  <nav><a href="admin.html">← Admin</a></nav>
+</header>
+<main class="wrap" id="root"><p class="msg">Account controleren…</p></main>
+
+<script type="module">
+  // Admin Reels (3 Dec 2026): make an Instagram Reel (1080 × 1920 video) of any place,
+  // in the same style as the Reels Claude made: the photos with a slow zoom and a soft
+  // fade, then the logo, city, name, a short line, the stars and strongfoodie.com.
+  // The video is made in the browser (canvas + MediaRecorder): nothing is uploaded.
+  // The page is Dutch (admin); the text on the video is English (it is shared publicly).
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { CATS, esc, fold, normalise, isPublished, photoTools, thumbOf, slugOf } from "./js/sf-places.js?v=7";
+  import { BRAND_UID, requireUnlock, nextLink } from "./js/sf-admin.js?v=6";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyB_9UbXbYdY-TkYPLURESIkKAFLfYfwD3U",
+    authDomain: "jongfoodie.firebaseapp.com",
+    projectId: "jongfoodie",
+    storageBucket: "jongfoodie.firebasestorage.app",
+    messagingSenderId: "1006154240382",
+    appId: "1:1006154240382:web:45dc5562f8205364aa232f"
+  });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const { resolvePhoto } = photoTools(db);
+  const root = document.getElementById('root');
+  const W = 1080, H = 1920, FPS = 30, MAX_PHOTOS = 3;
+  const INK = '#1A1208', ACCENT = '#D4521A';
+
+  let PLACES = [];
+  let cur = null;          // { place, photos: [{ src, img, ok, picked }], kick, name, sub, stars }
+  let anim = 0, logo = null;
+  const cur0 = { platform: 'instagram' };  // the last choice, kept between places
+
+  // ── Places: all six collections, also places that are not online yet (a Reel before launch).
+  async function loadAll() {
+    const now = new Date(), out = [];
+    await Promise.all(Object.keys(CATS).map(async k => {
+      try {
+        const snap = await getDocs(collection(db, CATS[k].coll));
+        snap.docs.forEach(d => {
+          const r = d.data(); if (!r.name) return;
+          const p = normalise(CATS[k].coll, d.id, r, false);
+          p.online = isPublished(r, now);
+          out.push(p);
+        });
+      } catch (e) { console.log(CATS[k].coll + ' niet gelezen:', e.code || e); }
+    }));
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  // ── Default texts, the same rules as the Reels made by Claude.
+  const KICKS = [['West Hollywood', 'West Hollywood'], ['Hollywood', 'Hollywood'], ['Venice', 'Venice, LA'], ['La Jolla', 'La Jolla'], ['Los Angeles', 'Los Angeles']];
+  function kickOf(p) {
+    const raw = [p.town, p.destination, p.address].filter(Boolean).join(' ');
+    const hit = KICKS.find(([k]) => raw.includes(k));
+    return hit ? hit[1] : (p.destination || p.town || '');
+  }
+  function textsOf(p) {
+    let name = p.name, sub = '';
+    if (name.includes(':')) { [name, sub] = name.split(/:(.*)/s).map(s => s.trim()); }
+    else if (name.includes(' // ')) { [name, sub] = name.split(' // ').map(s => s.trim()); }
+    if (!sub && p.type) sub = p.type;
+    return { kick: kickOf(p), name, sub, stars: Math.max(1, Math.min(5, Math.round(p.rating || 5))) };
+  }
+
+  // ── Photos. Photos from another site can only go in the video when that site allows it (CORS);
+  // a photo that does not, is marked, and you can pick your own photo from the iPhone or iPad.
+  function loadImg(src) {
+    return new Promise(res => {
+      if (!src) return res(null);
+      const img = new Image();
+      if (!/^(data:|blob:)/.test(src)) img.crossOrigin = 'anonymous';
+      img.onload = () => res(img); img.onerror = () => res(null);
+      img.src = src;
+    });
+  }
+  function usable(img) {
+    try { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 4, 4); x.getImageData(0, 0, 1, 1); return true; }
+    catch (e) { return false; }
+  }
+
+  // ── Drawing
+  function cover(ctx, img, x, y, w, h, zoom, fy = 0.5) {
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
+    const sw = w / s, sh = h / s;
+    const sx = (img.naturalWidth - sw) / 2, sy = Math.min(Math.max((img.naturalHeight - sh) * fy, 0), img.naturalHeight - sh);
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+  const blurCache = new WeakMap();
+  function blurred(img) {
+    if (blurCache.has(img)) return blurCache.get(img);
+    const s = document.createElement('canvas'); s.width = 54; s.height = 96;
+    cover(s.getContext('2d'), img, 0, 0, 54, 96, 1);
+    blurCache.set(img, s); return s;
+  }
+  function drawPhoto(ctx, img, zoom) {
+    if (img.naturalWidth / img.naturalHeight <= 0.8) { cover(ctx, img, 0, 0, W, H, zoom); return; }
+    // Wide or square: a soft blurred background, the photo full width, a bit above the middle.
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(blurred(img), 0, 0, W, H); ctx.restore();
+    ctx.fillStyle = 'rgba(26,18,8,0.35)'; ctx.fillRect(0, 0, W, H);
+    const fw = W * zoom, fh = img.naturalHeight * fw / img.naturalWidth;
+    ctx.drawImage(img, (W - fw) / 2, Math.max(120, (H - fh) / 2 - 260) - (fh - img.naturalHeight * W / img.naturalWidth) / 2, fw, fh);
+  }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function spaced(ctx, text, x, y, gap) { let cx = x; for (const ch of text) { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + gap; } }
+  function drawOverlay(ctx, t) {
+    const top = ctx.createLinearGradient(0, 0, 0, 520);
+    top.addColorStop(0, 'rgba(26,18,8,0.55)'); top.addColorStop(0.6, 'rgba(26,18,8,0.25)'); top.addColorStop(1, 'rgba(26,18,8,0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, 520);
+    const bot = ctx.createLinearGradient(0, H, 0, H - 900);
+    bot.addColorStop(0, 'rgba(26,18,8,0.9)'); bot.addColorStop(0.45, 'rgba(26,18,8,0.75)'); bot.addColorStop(1, 'rgba(26,18,8,0)');
+    ctx.fillStyle = bot; ctx.fillRect(0, H - 900, W, 900);
+    // Logo
+    ctx.save(); ctx.beginPath(); ctx.arc(137, 265, 65, 0, Math.PI * 2); ctx.fillStyle = '#FFFDF9'; ctx.fill(); ctx.clip();
+    if (logo) ctx.drawImage(logo, 137 - 73, 265 - 73, 146, 146);
+    ctx.restore();
+    // Text, from the bottom up
+    // TikTok puts its caption and buttons over the bottom and the right side: keep the text out of there.
+    const tk = t.platform === 'tiktok', L = 72, maxW = W - L - (tk ? 170 : 72), gap = tk ? 540 : 360;
+    ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+    ctx.font = '700 34px "DM Sans", sans-serif';
+    const pillW = ctx.measureText('strongfoodie.com').width + 72, pillY = H - gap - 70;
+    ctx.fillStyle = ACCENT; roundRect(ctx, L, pillY, pillW, 70, 35); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText('strongfoodie.com', L + 36, pillY + 47);
+    const line = (t.sub ? t.sub + '. ' : '') + '★'.repeat(t.stars);
+    ctx.font = '400 44px "DM Sans", sans-serif';
+    let sub = line; while (sub.length > 4 && ctx.measureText(sub).width > maxW) sub = sub.slice(0, -2);
+    if (sub !== line) sub = sub.trim() + '…';
+    const subY = pillY - 34; ctx.globalAlpha = 0.95; ctx.fillText(sub, L, subY); ctx.globalAlpha = 1;
+    let size = 150; ctx.font = `700 ${size}px "Playfair Display", Georgia, serif`;
+    while (ctx.measureText(t.name).width > maxW && size > 70) { size -= 4; ctx.font = `700 ${size}px "Playfair Display", Georgia, serif`; }
+    const nameY = subY - 44 - 16 - Math.round(size * 0.12);
+    ctx.fillText(t.name, L, nameY);
+    ctx.fillStyle = '#E9A57E'; ctx.font = '700 30px "DM Sans", sans-serif';
+    spaced(ctx, String(t.kick || '').toUpperCase(), L, nameY - size * 0.86 - 14, 7);
+  }
+
+  // One frame at time s (seconds). The photos share the time, with a 0.4 s fade between them;
+  // the text fades in 4 seconds before the end.
+  function timing(n) { const total = n === 1 ? 8 : n === 2 ? 9 : 10; return { total, seg: (total + 0.4 * (n - 1)) / n, ovAt: total - 4 }; }
+  function frame(ctx, s, imgs, t) {
+    const n = imgs.length, T = timing(n);
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    imgs.forEach((img, i) => {
+      const start = i * (T.seg - 0.4), local = s - start;
+      if (local < 0 || local > T.seg) return;
+      const fadeIn = i === 0 ? 1 : Math.min(1, local / 0.4);
+      ctx.globalAlpha = fadeIn;
+      drawPhoto(ctx, img, 1 + 0.08 * (local / T.seg));
+      ctx.globalAlpha = 1;
+    });
+    const a = Math.max(0, Math.min(1, (s - T.ovAt) / 0.8));
+    if (a > 0) { ctx.globalAlpha = a; drawOverlay(ctx, t); ctx.globalAlpha = 1; }
+  }
+  function chosen() { return cur.photos.filter(x => x.picked && x.ok).slice(0, MAX_PHOTOS).map(x => x.img); }
+
+  function preview() {
+    cancelAnimationFrame(anim);
+    const canvas = document.getElementById('cv'); if (!canvas) return;
+    const ctx = canvas.getContext('2d'), imgs = chosen();
+    const t0 = performance.now();
+    const tick = () => {
+      if (!imgs.length) { ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.font = '500 40px "DM Sans"'; ctx.fillText('Kies een foto', 80, H / 2); return; }
+      const T = timing(imgs.length), s = ((performance.now() - t0) / 1000) % (T.total + 1.5);
+      frame(ctx, Math.min(s, T.total), imgs, cur);
+      anim = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  // ── Record: canvas.captureStream + MediaRecorder. Safari (iPhone, iPad, Mac) makes MP4;
+  // Chrome makes MP4 when it can, else WebM (Instagram wants MP4: then use Safari).
+  function pickType() {
+    const list = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    return (window.MediaRecorder && list.find(m => MediaRecorder.isTypeSupported(m))) || '';
+  }
+  async function record() {
+    const btn = document.getElementById('make'), out = document.getElementById('out');
+    const imgs = chosen(); if (!imgs.length) return;
+    const type = pickType();
+    if (!type) { out.innerHTML = '<p class="warn">Deze browser kan geen video maken. Gebruik Safari op je iPhone, iPad of Mac.</p>'; return; }
+    cancelAnimationFrame(anim);
+    btn.disabled = true; btn.textContent = 'Video maken… 0%';
+    const canvas = document.getElementById('cv'), ctx = canvas.getContext('2d');
+    const T = timing(imgs.length);
+    frame(ctx, 0, imgs, cur);
+    let stream, rec;
+    try { stream = canvas.captureStream(FPS); rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8000000 }); }
+    catch (e) { console.log(e); out.innerHTML = '<p class="warn">Video maken lukt niet met deze foto\'s. Kies je eigen foto\'s met "Foto\'s van je toestel".</p>'; btn.disabled = false; btn.textContent = 'Maak video'; preview(); return; }
+    const parts = []; rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const done = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise(res => {
+      const tick = () => {
+        const s = (performance.now() - t0) / 1000;
+        frame(ctx, Math.min(s, T.total), imgs, cur);
+        btn.textContent = `Video maken… ${Math.min(100, Math.round(s / T.total * 100))}%`;
+        if (s >= T.total + 0.2) return res();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
+    const blob = new Blob(parts, { type: type.split(';')[0] });
+    const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
+    const fileName = `${slugOf(cur.name) || 'reel'}-${cur.platform === 'tiktok' ? 'tiktok' : 'reel'}-9x16.${ext}`;
+    const url = URL.createObjectURL(blob);
+    const file = new File([blob], fileName, { type: blob.type });
+    const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+    out.innerHTML = `<span class="lab">Klaar · ${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()}</span>
+      <video id="vid" src="${url}" controls playsinline muted loop></video>
+      <div class="row">${canShare ? '<button class="btn btn-main" type="button" id="share">Delen of bewaren</button>' : ''}<a class="btn" href="${url}" download="${esc(fileName)}">Video opslaan</a></div>
+      ${ext === 'webm' ? '<p class="warn" style="margin-top:.5rem">Dit is WebM. Instagram wil MP4: maak hem in Safari.</p>' : '<p class="small" style="margin-top:.5rem">Op je iPhone: Delen › Bewaar video, dan staat hij in Foto\'s. Muziek voeg je toe in Instagram.</p>'}`;
+    const sh = document.getElementById('share');
+    if (sh) sh.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+    btn.disabled = false; btn.textContent = 'Opnieuw maken';
+    preview();
+  }
+
+  // ── Screens
+  function drawList(q = '') {
+    const f = fold(q.trim());
+    const hits = PLACES.filter(p => !f || fold(p.name + ' ' + (p.destination || '') + ' ' + (p.town || '')).includes(f)).slice(0, 200);
+    document.getElementById('list').innerHTML = hits.map(p => {
+      const th = p.photos[0] ? (thumbOf(p.photos[0]) || (/^https?:|^\/|^images\/|^og\//.test(p.photos[0]) ? p.photos[0] : '')) : '';
+      return `<li><button type="button" data-k="${esc(p.coll + '/' + p.id)}">${th ? `<img alt="" src="${esc(th)}" loading="lazy">` : `<span class="ph">${CATS[p.cat].emoji}</span>`}<span><b>${esc(p.name)}</b><small>${esc([p.destination || p.town, p.photos.length + ' foto' + (p.photos.length === 1 ? '' : "'s")].filter(Boolean).join(' · '))}</small></span>${p.online ? '' : '<span class="tag">Nog niet online</span>'}</button></li>`;
+    }).join('') || '<li class="small">Niets gevonden.</li>';
+  }
+  function home() {
+    cancelAnimationFrame(anim); cur = null;
+    root.innerHTML = `<h2 class="title">Reels maken</h2>
+      <p class="lead">Kies een plek. Je krijgt een video van 8 tot 10 seconden (9:16) met de foto's, je logo, de naam en de sterren, klaar voor Instagram.</p>
+      <input type="search" id="q" placeholder="Zoek een plek of stad" aria-label="Zoek een plek">
+      <ul class="list" id="list"></ul>`;
+    drawList();
+    document.getElementById('q').addEventListener('input', e => drawList(e.target.value));
+    document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) open(b.dataset.k); });
+  }
+  async function open(key) {
+    const place = PLACES.find(p => p.coll + '/' + p.id === key); if (!place) return;
+    cur = { place, photos: [], platform: cur0.platform, ...textsOf(place) };
+    root.innerHTML = `<p class="small"><a href="#" id="back" style="color:var(--accent)">← Andere plek</a></p>
+      <h2 class="title" style="margin-top:.4rem">${esc(place.name)}</h2>
+      <p class="lead">${esc([place.destination || place.town, place.online ? '' : 'nog niet online'].filter(Boolean).join(' · '))}</p>
+      <section class="editor">
+        <div><canvas id="cv" width="${W}" height="${H}" aria-label="Voorbeeld van de Reel"></canvas></div>
+        <div>
+          <span class="lab">Foto's · kies er 1 tot ${MAX_PHOTOS}, in deze volgorde</span>
+          <div class="photos" id="photos"><p class="small">Foto's laden…</p></div>
+          <div class="row"><span class="btn file">📷 Foto's van je toestel<input type="file" id="own" accept="image/*" multiple></span></div>
+          <span class="lab">Tekst op de video (Engels)</span>
+          <div class="two">
+            <div><label class="small" for="kick">Bovenregel</label><input type="text" id="kick" maxlength="30"></div>
+            <div><label class="small" for="stars">Sterren</label><select id="stars">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select></div>
+          </div>
+          <div style="margin-top:.6rem"><label class="small" for="platform">Voor</label><select id="platform"><option value="instagram">Instagram Reels</option><option value="tiktok">TikTok (tekst hoger, vrij van de knoppen)</option></select></div>
+          <div style="margin-top:.6rem"><label class="small" for="nm">Naam</label><input type="text" id="nm" maxlength="40"></div>
+          <div style="margin-top:.6rem"><label class="small" for="sub">Regel onder de naam (straat of gerecht, mag leeg)</label><input type="text" id="sub" maxlength="60"></div>
+          <div class="row"><button class="btn btn-main" type="button" id="make">Maak video</button><span class="small">Laat dit scherm open tot de video klaar is.</span></div>
+          <div id="out"></div>
+        </div>
+      </section>`;
+    document.getElementById('back').onclick = e => { e.preventDefault(); home(); };
+    const bind = (id, key, num) => { const el = document.getElementById(id); el.value = cur[key]; el.addEventListener('input', () => { cur[key] = num ? Number(el.value) : el.value; }); };
+    bind('kick', 'kick'); bind('nm', 'name'); bind('sub', 'sub'); bind('stars', 'stars', true); bind('platform', 'platform');
+    document.getElementById('platform').addEventListener('change', e => { cur0.platform = e.target.value; });
+    document.getElementById('make').onclick = record;
+    document.getElementById('own').addEventListener('change', async e => {
+      const files = [...e.target.files].slice(0, 6);
+      const added = await Promise.all(files.map(f => loadImg(URL.createObjectURL(f)).then(img => img && { src: img.src, img, ok: true, picked: false, own: true })));
+      added.filter(Boolean).forEach(x => cur.photos.unshift(x));
+      // Your own photos go first and are picked.
+      cur.photos.forEach(x => { x.picked = false; });
+      cur.photos.filter(x => x.ok).slice(0, MAX_PHOTOS).forEach(x => { x.picked = true; });
+      drawPhotos(); preview(); e.target.value = '';
+    });
+    try { await document.fonts.load('700 150px "Playfair Display"'); await document.fonts.load('700 30px "DM Sans"'); await document.fonts.load('400 44px "DM Sans"'); } catch (e) {}
+    preview();
+    const srcs = (await Promise.all(place.photos.slice(0, 8).map(resolvePhoto))).filter(Boolean);
+    const loaded = await Promise.all(srcs.map(src => loadImg(src).then(img => ({ src, img, ok: !!img && usable(img), picked: false }))));
+    if (!cur || cur.place !== place) return;
+    cur.photos = cur.photos.concat(loaded.filter(x => x.img));
+    cur.photos.filter(x => x.ok).slice(0, MAX_PHOTOS).forEach(x => { x.picked = true; });
+    drawPhotos(); preview();
+  }
+  function drawPhotos() {
+    const box = document.getElementById('photos'); if (!box) return;
+    const order = cur.photos.filter(x => x.picked && x.ok);
+    box.innerHTML = cur.photos.length ? cur.photos.map((x, i) => `<label class="${x.ok ? '' : 'bad'}"><input type="checkbox" data-i="${i}"${x.picked ? ' checked' : ''}${x.ok ? '' : ' disabled'}><img alt="" src="${esc(x.src)}">${x.picked ? `<b>${order.indexOf(x) + 1}</b>` : ''}</label>`).join('')
+      : '<p class="small">Deze plek heeft nog geen foto. Kies er een van je toestel.</p>';
+    if (cur.photos.some(x => !x.ok)) box.insertAdjacentHTML('beforeend', '<p class="warn" style="grid-column:1/-1">Een foto met "Kan niet in video" komt van een andere server die dat niet toestaat. Kies dezelfde foto van je toestel.</p>');
+    box.onchange = e => {
+      const i = Number(e.target.dataset.i), x = cur.photos[i]; if (!x) return;
+      if (e.target.checked && cur.photos.filter(y => y.picked).length >= MAX_PHOTOS) { e.target.checked = false; return; }
+      x.picked = e.target.checked; drawPhotos(); preview();
+    };
+  }
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) { root.innerHTML = `<div class="msg"><h2>Eerst inloggen</h2><p>Deze pagina is alleen voor Strong Foodie. <a href="${nextLink()}">Log in op de adminpagina</a>, dan kom je hier terug.</p></div>`; return; }
+    let admin = user.uid === BRAND_UID;
+    try { const t = await user.getIdTokenResult(); admin = admin || (t.claims && t.claims.admin === true); } catch (e) {}
+    if (!admin) { root.innerHTML = '<div class="msg"><h2>Alleen voor Strong Foodie</h2></div>'; return; }
+    if (!(await requireUnlock(auth, user))) return;
+    root.innerHTML = '<p class="msg">Plekken laden…</p>';
+    logo = await loadImg('/icon-512.png');
+    try { PLACES = await loadAll(); home(); }
+    catch (e) { console.log('Reels error:', e); root.innerHTML = '<div class="msg"><h2>Kon niet laden</h2><p>Ververs de pagina.</p></div>'; }
+  });
+</script>
+<script src="js/sf-admin-nav.js?v=2" defer></script>
+</body>
+</html>
