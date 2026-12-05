@@ -39,6 +39,7 @@
     "reviews/lmMZhBP91ExJ8hxNVwQV",
     "reviews/XuIv4nh3GmG3hFwDulQK",
     "reviews/fYdFvqjKS78yznbt0zT6",
+    "reviews/MjLyTl2iM8OTafGRiO29",
     "reviews/riStQ7BvVWcOX06ycKYm",
     "reviews/aV7neu8odXP0dotTMdZz",
     "reviews/ixFdSSrfLTc46Jhe9pCM",
@@ -209,6 +210,23 @@
     "reviews/XgxTz6Noh7G7D4rP1lIa",
     "reviews/9i1MoYhNTLsp9GGIhYqo",
     "reviews/oQllGqyBpEJfgaz6bQvF"
+   ]
+  },
+  {
+   "slug": "good-value-amsterdam",
+   "url": "/best/good-value-amsterdam/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Great Value",
+   "dishKind": "",
+   "dest": "Amsterdam",
+   "destSlug": "amsterdam",
+   "country": "Netherlands",
+   "title": "Best Value in Amsterdam",
+   "places": [
+    "reviews/ps4laEwX5k8iF5B4PD3r",
+    "reviews/MjLyTl2iM8OTafGRiO29",
+    "reviews/ixFdSSrfLTc46Jhe9pCM"
    ]
   },
   {
@@ -530,22 +548,6 @@
    "places": [
     "reviews/Hf9gwbI6jGUcwmGz4xxB",
     "reviews/wIqFSvnI5vZlKyhooz9K"
-   ]
-  },
-  {
-   "slug": "good-value-amsterdam",
-   "url": "/best/good-value-amsterdam/",
-   "kind": "tag",
-   "cat": "",
-   "tag": "Great Value",
-   "dishKind": "",
-   "dest": "Amsterdam",
-   "destSlug": "amsterdam",
-   "country": "Netherlands",
-   "title": "Best Value in Amsterdam",
-   "places": [
-    "reviews/ps4laEwX5k8iF5B4PD3r",
-    "reviews/ixFdSSrfLTc46Jhe9pCM"
    ]
   },
   {
@@ -969,6 +971,21 @@
    ]
   },
   {
+   "slug": "dinner-amsterdam",
+   "url": "/best/dinner-amsterdam/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Dinner",
+   "dishKind": "",
+   "dest": "Amsterdam",
+   "destSlug": "amsterdam",
+   "country": "Netherlands",
+   "title": "Best Dinner Spots in Amsterdam",
+   "places": [
+    "reviews/MjLyTl2iM8OTafGRiO29"
+   ]
+  },
+  {
    "slug": "dinner-den-haag",
    "url": "/best/dinner-den-haag/",
    "kind": "tag",
@@ -981,21 +998,6 @@
    "title": "Best Dinner Spots in Den Haag",
    "places": [
     "reviews/Nvoipq3Cb0m164DY68v5"
-   ]
-  },
-  {
-   "slug": "dinner-kerkrade",
-   "url": "/best/dinner-kerkrade/",
-   "kind": "tag",
-   "cat": "",
-   "tag": "Dinner",
-   "dishKind": "",
-   "dest": "Kerkrade",
-   "destSlug": "kerkrade",
-   "country": "Netherlands",
-   "title": "Best Dinner Spots in Kerkrade",
-   "places": [
-    "reviews/MjLyTl2iM8OTafGRiO29"
    ]
   },
   {
@@ -1659,21 +1661,6 @@
    ]
   },
   {
-   "slug": "restaurants-kerkrade",
-   "url": "/best/restaurants-kerkrade/",
-   "kind": "cat",
-   "cat": "eat",
-   "tag": "",
-   "dishKind": "",
-   "dest": "Kerkrade",
-   "destSlug": "kerkrade",
-   "country": "Netherlands",
-   "title": "Best Restaurants in Kerkrade",
-   "places": [
-    "reviews/MjLyTl2iM8OTafGRiO29"
-   ]
-  },
-  {
    "slug": "restaurants-overveen",
    "url": "/best/restaurants-overveen/",
    "kind": "cat",
@@ -1974,21 +1961,6 @@
    ]
   },
   {
-   "slug": "good-value-kerkrade",
-   "url": "/best/good-value-kerkrade/",
-   "kind": "tag",
-   "cat": "",
-   "tag": "Good Value",
-   "dishKind": "",
-   "dest": "Kerkrade",
-   "destSlug": "kerkrade",
-   "country": "Netherlands",
-   "title": "Best Value in Kerkrade",
-   "places": [
-    "reviews/MjLyTl2iM8OTafGRiO29"
-   ]
-  },
-  {
    "slug": "vegan-amsterdam",
    "url": "/best/vegan-amsterdam/",
    "kind": "tag",
@@ -2079,16 +2051,16 @@
    ]
   },
   {
-   "slug": "lively-kerkrade",
-   "url": "/best/lively-kerkrade/",
+   "slug": "lively-amsterdam",
+   "url": "/best/lively-amsterdam/",
    "kind": "tag",
    "cat": "",
    "tag": "Lively",
    "dishKind": "",
-   "dest": "Kerkrade",
-   "destSlug": "kerkrade",
+   "dest": "Amsterdam",
+   "destSlug": "amsterdam",
    "country": "Netherlands",
-   "title": "Liveliest Places in Kerkrade",
+   "title": "Liveliest Places in Amsterdam",
    "places": [
     "reviews/MjLyTl2iM8OTafGRiO29"
    ]
