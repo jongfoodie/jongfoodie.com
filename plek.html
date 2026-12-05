@@ -199,6 +199,8 @@
   .dish { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
   .dish img, .dish-emoji { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #F0EBE3; display: flex; align-items: center; justify-content: center; font-size: 26px; }
   .dish-name { font-weight: 500; overflow-wrap: anywhere; }
+  .dish-course { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8A7A66; margin-bottom: 1px; }
+  .dish-best { font-size: 11px; font-weight: 700; background: #D4521A; color: #fff; border-radius: 10px; padding: 2px 8px; margin-left: 4px; vertical-align: 1px; }
   .dish-kind { font-size: 11px; font-weight: 500; background: #F0EBE3; color: #3D2F1A; border-radius: 10px; padding: 2px 8px; margin-left: 4px; vertical-align: 1px; }
   .dish-score { font-size: 13px; color: #8A7A66; margin-top: 2px; }
   .dish-score .st { color: #C8901A; }
@@ -325,6 +327,7 @@
   import { hoursOf, openState, kitchenState } from "./js/sf-hours.js?v=2";
   import { isOldVisit, visitLabel } from "./js/sf-core.js?v=5";
   import { GO_FOR, goForLabels, myVote, saveVote, deleteVote, memberCounts } from "./js/sf-gofor.js?v=3";
+  import { courseLabel, sortDishes, bestDish } from "./js/sf-courses.js?v=1";
   import { checkBadges } from "./js/sf-badges.js?v=3";
   import { openPlanMeetup } from "./js/sf-plan.js?v=1";
   import { openCorrection } from "./js/sf-corrections.js?v=1";
@@ -1556,19 +1559,21 @@
     document.getElementById('nearbyBlock').hidden = false;
   }
 
-  // The dishes Strong Foodie rated here (dish-edit.html), best first.
+  // The dishes Strong Foodie rated here (dish-edit.html or the place form in admin.html),
+  // best first, each with its course (Starter, Main, ...) when set. "Best dish" only when
+  // one dish scores higher than all the others, for example a main better than the starter.
   async function loadDishes(p) {
     if (p.member) return;
     const snap = await getDocs(query(collection(db, 'dishes'), where('placeId', '==', p.id)));
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .filter(d => d.placeColl === p.coll && typeof d.name === 'string' && d.name.trim())
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      .filter(d => d.placeColl === p.coll && d.placeId === p.id && typeof d.name === 'string' && d.name.trim());
     if (!list.length) return;
-    document.getElementById('dishList').innerHTML = list.map(d => `
+    const sorted = sortDishes(list), best = list.length > 1 ? bestDish(list) : null;
+    document.getElementById('dishList').innerHTML = sorted.map(d => `
       <div class="dish">
         ${d.photo ? `<img data-photo="${esc(d.photo)}" alt="" loading="lazy" hidden>` : `<span class="dish-emoji">🍴</span>`}
         <div>
-          <p class="dish-name">${esc(d.name)}${d.kind ? ` <span class="dish-kind">${esc(d.kind)}</span>` : ''}</p>
+          <p class="dish-name">${courseLabel(d.course) ? `<span class="dish-course">${esc(courseLabel(d.course))}</span>` : ''}${esc(d.name)}${d.kind ? ` <span class="dish-kind">${esc(d.kind)}</span>` : ''}${d === best ? ' <span class="dish-best">Best dish</span>' : ''}</p>
           ${typeof d.rating === 'number' && d.rating > 0 ? `<p class="dish-score"><span class="st">${stars(d.rating)}</span> ${fmt1(d.rating)}</p>` : ''}
           ${d.note ? `<p class="dish-note">${esc(d.note)}</p>` : ''}
         </div>

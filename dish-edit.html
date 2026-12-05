@@ -99,6 +99,7 @@
   import { CATS, esc, fold, starStr, loadPlaces, placeKey, placeUrl } from "./js/sf-places.js?v=7";
   import { requireUnlock, nextLink } from "./js/sf-admin.js?v=6";
   import { confirmTap } from "./js/sf-delete.js?v=6";
+  import { COURSES, cleanCourse, courseLabel } from "./js/sf-courses.js?v=1";
 
   const app = initializeApp({
     apiKey: "AIzaSyB_9UbXbYdY-TkYPLURESIkKAFLfYfwD3U",
@@ -202,7 +203,7 @@
       <div class="picked">${list.length ? list.map(x => `
         <div class="pk">
           <span class="pk-n">🍴</span>
-          <div><div class="pk-name">${esc(x.name)}${x.kind ? ` <span class="tag">${esc(x.kind)}</span>` : ''}</div>
+          <div><div class="pk-name">${courseLabel(x.course) ? `<span class="tag">${esc(courseLabel(x.course))}</span> ` : ''}${esc(x.name)}${x.kind ? ` <span class="tag">${esc(x.kind)}</span>` : ''}</div>
             <div class="pk-where">${x.rating ? `<span class="st">${starStr(x.rating)}</span> ${fmt1(x.rating)}` : 'No score'}${x.note ? ' · ' + esc(x.note.slice(0, 90)) + (x.note.length > 90 ? '…' : '') : ''}</div></div>
           <div class="pk-tools"><button type="button" data-edit="${esc(x.id)}" title="Edit" aria-label="Edit ${esc(x.name)}">✎</button><button type="button" data-del="${esc(x.id)}" title="Delete" aria-label="Delete ${esc(x.name)}">✕</button></div>
         </div>`).join('') : '<p class="empty-note">No dishes for this place yet.</p>'}</div>
@@ -213,6 +214,7 @@
         <div class="field"><label for="fKind">Kind</label><input type="text" id="fKind" list="kinds" maxlength="40" placeholder="Smash burger" value="${esc(d.kind || '')}"><p class="hint">Same kind, same list: use the same word each time.</p></div>
         <div class="field"><label for="fRating">Your score</label><select id="fRating">${RATINGS.map(r => `<option value="${r}"${(d.rating || 5) === r ? ' selected' : ''}>${fmt1(r)} ${'★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '')}</option>`).join('')}</select></div>
       </div>
+      <div class="field"><label for="fCourse">Course (optional)</label><select id="fCourse"><option value="">Not set</option>${COURSES.map(([k, l]) => `<option value="${k}"${d.course === k ? ' selected' : ''}>${l}</option>`).join('')}</select><p class="hint">Starter, main, dessert, side or drink. Shown above the dish on the place page.</p></div>
       <div class="field"><label for="fNote">What makes it good (optional)</label><textarea id="fNote" maxlength="400" placeholder="Crispy edges, soft bun, go for the double.">${esc(d.note || '')}</textarea></div>
       <div class="field"><label for="fPhoto">Photo</label><select id="fPhoto">
         <option value="">The place's photo</option>
@@ -234,7 +236,7 @@
     const name = $('fName').value.trim(), kind = $('fKind').value.trim();
     if (!name) return toast('Give the dish a name.', true);
     if (!kind) return toast('Give the dish a kind, for example Smash burger.', true);
-    const data = { placeColl: place.coll, placeId: place.id, name, kind, rating: Number($('fRating').value), note: $('fNote').value.trim(), photo: $('fPhoto').value, updatedAt: serverTimestamp() };
+    const data = { placeColl: place.coll, placeId: place.id, name, kind, course: cleanCourse($('fCourse').value), rating: Number($('fRating').value), note: $('fNote').value.trim(), photo: $('fPhoto').value, updatedAt: serverTimestamp() };
     const btn = $('saveBtn'); btn.disabled = true;
     try {
       if (editing) {
