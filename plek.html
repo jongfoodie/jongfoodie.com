@@ -22,6 +22,20 @@
     l.rel = 'canonical';
     l.href = 'https://strongfoodie.com/plek.html' + (keep.length ? '?' + keep.join('&') : '');
     document.head.appendChild(l);
+    // plek.html?c=…&id=… is only a way in: the page Google should index is the pretty
+    // address (/p/name-id/), which holds the content in its HTML. So this variant is
+    // never indexed, and when the place has a pretty page, it sends you there (6 Dec 2026).
+    if (/\/plek\.html$/.test(location.pathname)) {
+      var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex, follow';
+      document.head.appendChild(r);
+      var c = q.get('c'), id = q.get('id');
+      if (c && id && !q.get('via')) {
+        fetch('/p/ids.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : {}; }).then(function (map) {
+          var to = map[c + '/' + id];
+          if (to) location.replace(to + location.hash);
+        }).catch(function () {});
+      }
+    }
   })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
