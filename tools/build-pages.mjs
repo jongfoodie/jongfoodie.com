@@ -478,7 +478,9 @@ async function main() {
   const changedOf = new Map();
   const changed = p => changedOf.get(p);
 
-  // Places
+  // Places. p/ids.json maps "collection/id" to the pretty address, so plek.html?c=…&id=…
+  // (links inside the app and admin) can send people and Google to the real page (6 Dec 2026).
+  const prettyIds = {};
   for (const { place: p, raw } of entries) {
     // An id with odd characters gets no page of its own; 404.html still finds it.
     if (!/^[A-Za-z0-9_-]+$/.test(p.id)) continue;
@@ -494,7 +496,9 @@ async function main() {
       ld: placeLd(p, raw, SITE + url, image), pre: placePre(p, raw, image), slot: SLOTS.plek }));
     changedOf.set(p, toDate(raw.updatedAt) || p.created);
     sitemap.push({ loc: SITE + url, lastmod: day(changedOf.get(p)), priority: p.member ? '0.5' : '0.7' });
+    prettyIds[`${p.coll}/${p.id}`] = url;
   }
+  await writeFile(path.join(ROOT, 'p', 'ids.json'), JSON.stringify(prettyIds) + '\n');
 
   // Destinations
   const dests = destinations(all);
