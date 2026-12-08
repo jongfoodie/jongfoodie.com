@@ -956,6 +956,21 @@
    ]
   },
   {
+   "slug": "culture-amsterdam",
+   "url": "/best/culture-amsterdam/",
+   "kind": "cat",
+   "cat": "culture",
+   "tag": "",
+   "dishKind": "",
+   "dest": "Amsterdam",
+   "destSlug": "amsterdam",
+   "country": "Netherlands",
+   "title": "Best Culture Spots in Amsterdam",
+   "places": [
+    "culturespots/xIM3VXvs56JHvg7R73fP"
+   ]
+  },
+  {
    "slug": "day-trip-overveen",
    "url": "/best/day-trip-overveen/",
    "kind": "tag",
@@ -2241,6 +2256,21 @@
    "title": "Best Ceppi’s Pizza Worldwide",
    "places": [
     "dishes/kkUWNYi4O6U7Ul42fOz4"
+   ]
+  },
+  {
+   "slug": "culture-worldwide",
+   "url": "/best/culture-worldwide/",
+   "kind": "cat",
+   "cat": "culture",
+   "tag": "",
+   "dishKind": "",
+   "dest": "",
+   "destSlug": "",
+   "country": "",
+   "title": "Best Culture Spots Worldwide",
+   "places": [
+    "culturespots/xIM3VXvs56JHvg7R73fP"
    ]
   }
  ]
