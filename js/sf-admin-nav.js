@@ -23,6 +23,7 @@
       ['dish-edit.html', '🍴', 'Gerechten'],
       ['admin-home.html', '🏠', 'Homepage'],
       ['admin-cities.html', '🏙️', 'Stadsfoto’s'],
+      ['admin-reels.html', '🎬', 'Reels'],
       ['admin-battles.html', '⚔️', 'Battles'],
       ['admin-openings.html', '🆕', 'Nieuwe openingen']]],
     ['Leden', [
