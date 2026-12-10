@@ -72,7 +72,8 @@
   // The page is Dutch (admin); the text on the video is English (it is shared publicly).
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { sortDishes, bestDish } from "./js/sf-courses.js?v=1";
   import { CATS, esc, fold, normalise, isPublished, photoTools, thumbOf, slugOf } from "./js/sf-places.js?v=7";
   import { BRAND_UID, requireUnlock, nextLink } from "./js/sf-admin.js?v=6";
 
@@ -342,7 +343,18 @@
     });
     try { await document.fonts.load('700 150px "Playfair Display"'); await document.fonts.load('700 30px "DM Sans"'); await document.fonts.load('400 44px "DM Sans"'); } catch (e) {}
     preview();
-    const srcs = (await Promise.all(place.photos.slice(0, 8).map(resolvePhoto))).filter(Boolean);
+    // The dishes of this place: the best dish becomes the line under the name, and the
+    // dish photos come first (best dish first), then the other photos of the place.
+    let dishes = [];
+    try {
+      const snap = await getDocs(query(collection(db, 'dishes'), where('placeId', '==', place.id)));
+      dishes = sortDishes(snap.docs.map(d => d.data()).filter(d => d.placeColl === place.coll && d.placeId === place.id && d.name));
+    } catch (e) { console.log('Dishes could not load:', e.code || e); }
+    if (!cur || cur.place !== place) return;
+    const top = bestDish(dishes) || dishes[0];
+    if (top && !place.name.includes(':')) { cur.sub = top.name; const el = document.getElementById('sub'); if (el) el.value = top.name; }
+    const order = [...new Set(dishes.map(d => d.photo).filter(Boolean).concat(place.photos))];
+    const srcs = (await Promise.all(order.slice(0, 8).map(resolvePhoto))).filter(Boolean);
     const loaded = await Promise.all(srcs.map(src => loadImg(src).then(img => ({ src, img, ok: !!img && usable(img), picked: false }))));
     if (!cur || cur.place !== place) return;
     cur.photos = cur.photos.concat(loaded.filter(x => x.img));

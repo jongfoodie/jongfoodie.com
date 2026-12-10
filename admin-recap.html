@@ -87,7 +87,7 @@
   // The page is Dutch (admin); the image is English, because it is shared publicly.
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, getDoc, setDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { CATS, esc, toDate, loadPlaces, placeKey } from "./js/sf-places.js?v=7";
   import { BRAND_UID, requireUnlock, nextLink } from "./js/sf-admin.js?v=6";
 
@@ -157,7 +157,8 @@
     }
     const count = (list, field = 'createdAt') => list ? list.filter(x => inYear(x[field])).length : null;
     return {
-      places: mine.length, cities: cityCount.size, topCities, countries: countries.size, topCat, catCount, fav, five,
+      places: mine.length, cities: cityCount.size, topCities, countries: countries.size, topCat, catCount, fav, autoFav: fav, five,
+      choices: catalog.slice().sort((a, b) => a.name.localeCompare(b.name)), byKey,
       members: count(profiles), memberReviews: count(uReviews), memberSpots: count(uPlaces), highlights: count(highlights),
       pageViews, bookClicks, topViewed,
     };
@@ -207,7 +208,11 @@
       <ul class="cats">${Object.keys(CATS).map(k => `<li class="${X.catCount[k] ? '' : 'zero'}"><span>${CATS[k].emoji}</span><span>${esc(CATS[k].label)}</span><b>${nl(X.catCount[k] || 0)}</b></li>`).join('')}<li class="total"><span>Totaal</span><b>${nl(X.places)}</b></li></ul>
       <p class="small" style="margin-top:0.4rem;">Geteld op de dag dat de review op de site kwam. Ledenreviews staan apart hierboven.</p>
       <div class="two">
-        ${X.fav ? `<section class="rc-fav"><span class="lab">Favoriet van ${YEAR}</span><p class="rc-favname">${esc(X.fav.name)}</p><p class="rc-stars">${sfStars(X.fav.rating)}</p><label class="pick"><input type="checkbox" id="favPick" checked> Op de afbeelding</label></section>` : ''}
+        ${X.choices.length ? `<section class="rc-fav"><span class="lab">Favoriet van ${YEAR}</span><p class="rc-favname" id="favName">${esc(X.fav ? X.fav.name : '')}</p><p class="rc-stars" id="favStars">${X.fav ? sfStars(X.fav.rating) : ''}</p>
+          <label class="small" for="favSel" style="display:block;margin-top:0.5rem;">Kies zelf je favoriet</label>
+          <select id="favSel" style="width:100%;margin-top:0.25rem;"><option value="">Automatisch: hoogste score${X.autoFav ? ' (' + esc(X.autoFav.name) + ')' : ''}</option>${X.choices.map(p => `<option value="${esc(placeKey(p))}"${X.favChosen && X.fav === p ? ' selected' : ''}>${esc(p.name)}${p.destination ? ' · ' + esc(p.destination) : ''}</option>`).join('')}</select>
+          <p class="small" id="favSaved" style="margin-top:0.3rem;"></p>
+          <label class="pick"><input type="checkbox" id="favPick" checked> Op de afbeelding</label></section>` : ''}
         ${X.topViewed ? `<section class="rc-fav" style="background:var(--warm-white);border:1px solid var(--border);"><span class="lab">Meest bekeken plek</span><p class="rc-favname">${esc(X.topViewed.place.name)}</p><p class="small">${nl(X.topViewed.views)} weergaven in ${YEAR}</p></section>` : ''}
       </div>
       <span class="lab">Delen</span>
@@ -226,6 +231,19 @@
       box.checked ? picked.add(box.value) : picked.delete(box.value);
       box.closest('.rc-stat').classList.toggle('on', box.checked);
       repaint();
+    });
+    // Your own favourite of the year: saved in site/wrapped (favourites.{year}), so it is
+    // the same on the iPhone, the iPad and the MacBook. Empty = the highest score again.
+    const fs = document.getElementById('favSel');
+    if (fs) fs.addEventListener('change', async () => {
+      const key = fs.value;
+      X.fav = key ? X.byKey.get(key) || X.autoFav : X.autoFav; X.favChosen = !!key;
+      document.getElementById('favName').textContent = X.fav ? X.fav.name : '';
+      document.getElementById('favStars').textContent = X.fav ? sfStars(X.fav.rating) : '';
+      repaint();
+      const msg = document.getElementById('favSaved');
+      try { await setDoc(doc(db, 'site', 'wrapped'), { favourites: { [String(YEAR)]: key }, updatedAt: serverTimestamp() }, { merge: true }); msg.textContent = '✓ Opgeslagen'; }
+      catch (e) { console.log('Favoriet niet opgeslagen:', e.code || e); msg.textContent = 'Niet opgeslagen, maar wel op deze afbeelding.'; }
     });
     const fp = document.getElementById('favPick');
     if (fp) fp.addEventListener('change', () => { showFav = fp.checked; repaint(); });
@@ -299,10 +317,17 @@
     // The name of whoever is signed in: their profile name, else the account name.
     try { const s = await getDoc(doc(db, 'profiles', user.uid)); name = (s.exists() && String(s.data().displayName || '').trim()) || ''; } catch (e) {}
     name = (name || String(user.displayName || '').trim() || 'Strong Foodie').slice(0, 30);
-    try { X = await compute(); draw(); }
+    try {
+      X = await compute();
+      try {
+        const w = await getDoc(doc(db, 'site', 'wrapped'));
+        const key = w.exists() && w.data().favourites ? w.data().favourites[String(YEAR)] : '';
+        if (key && X.byKey.has(key)) { X.fav = X.byKey.get(key); X.favChosen = true; }
+      } catch (e) {}
+      draw();
+    }
     catch (e) { console.log('Wrapped error:', e); root.innerHTML = '<div class="msg"><h2>Kon niet laden</h2><p>Ververs de pagina.</p></div>'; }
   });
 </script>
-<script src="js/sf-admin-nav.js?v=2" defer></script>
 </body>
 </html>

@@ -157,8 +157,8 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strongfoodie.com/p/bisous-amsterdam-MjLyTl2iM8OTafGRiO29/</loc>
-    <lastmod>2026-10-31</lastmod>
+    <loc>https://strongfoodie.com/p/bisous-MjLyTl2iM8OTafGRiO29/</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -437,6 +437,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://strongfoodie.com/p/moco-museum-xIM3VXvs56JHvg7R73fP/</loc>
+    <lastmod>2026-11-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://strongfoodie.com/p/gold-s-gym-venice-0HTVApH3MOE8Jwcv2nC5/</loc>
     <lastmod>2026-11-09</lastmod>
     <priority>0.7</priority>
@@ -513,7 +518,7 @@
   </url>
   <url>
     <loc>https://strongfoodie.com/stad/amsterdam/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -562,11 +567,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strongfoodie.com/stad/kerkrade/</loc>
-    <lastmod>2026-10-31</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://strongfoodie.com/stad/overveen/</loc>
     <lastmod>2026-11-06</lastmod>
     <priority>0.8</priority>
@@ -583,7 +583,7 @@
   </url>
   <url>
     <loc>https://strongfoodie.com/best/restaurants-amsterdam/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -644,6 +644,11 @@
   <url>
     <loc>https://strongfoodie.com/best/steak-amsterdam/</loc>
     <lastmod>2026-11-06</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strongfoodie.com/best/good-value-amsterdam/</loc>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
   </url>
   <url>

@@ -183,6 +183,7 @@
 <div class="admin-nav">
   <h1>Strong Foodie <span>ADMIN</span></h1>
   <a href="admin-stats.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-left:auto;margin-right:16px;">📊 Stats</a>
+  <a href="admin-recap.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🎁 Wrapped</a>
   <a href="list-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🏆 Lists</a>
   <a href="guide-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">📖 Guides</a>
   <a href="dish-edit.html" class="back-link" style="color:rgba(255,255,255,0.85);margin-right:16px;">🍴 Dishes</a>
@@ -1074,7 +1075,8 @@
 </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, getDocs, getDoc, updateDoc, deleteDoc, doc, setDoc, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, getDoc, updateDoc, deleteDoc, doc, setDoc, orderBy, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { COURSES, cleanCourse } from "./js/sf-courses.js?v=1";
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
   import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { BRAND_UID, isUnlocked, markUnlocked, lockAdmin, passwordUnlock, unlockError, watchAdminLock, safeNext } from "./js/sf-admin.js?v=6";
@@ -1151,39 +1153,29 @@
     // legacy no-op kept for any old inline handlers
   };
 
-  // Draws a photo (a File, or a data URL already stored) as a JPEG of at most max px.
-  function encodePhoto(src, max = 1200, quality = 0.82) {
+  async function uploadPhotoFile(file) {
     return new Promise((resolve, reject) => {
-      const draw = url => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
+          const MAX = 1200;
           let w = img.width, h = img.height;
-          if (w > max) { h = Math.round(h * max / w); w = max; }
-          if (h > max) { w = Math.round(w * max / h); h = max; }
+          if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+          if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
         };
         img.onerror = reject;
-        img.src = url;
+        img.src = e.target.result;
       };
-      if (typeof src === 'string') { draw(src); return; }
-      const reader = new FileReader();
-      reader.onload = e => draw(e.target.result);
       reader.onerror = reject;
-      reader.readAsDataURL(src);
+      reader.readAsDataURL(file);
     });
   }
-  const uploadPhotoFile = file => encodePhoto(file);
-
-  // Photos live inside the place's own document, and Firestore allows 1 MB per document.
-  // The first photo is stored twice (photoUrl and photos[0]). Photos together may use about
-  // 900 KB; if they need more, all photos are made smaller step by step (1 Dec 2026).
-  const PHOTO_BUDGET = 900000;
-  const PHOTO_STEPS = [[1000, 0.8], [900, 0.76], [800, 0.72], [700, 0.7], [600, 0.68]];
-  const photoBytes = list => list.reduce((n, s) => n + s.length, 0) + (list[0] ? list[0].length : 0);
 
   // Uploads all selected photos for a prefix, returns array of base64 strings.
   // Shows progress on the given progress bar element ids.
@@ -1193,20 +1185,12 @@
     const wrap = document.getElementById(progressWrapId);
     const bar = document.getElementById(progressBarId);
     if (wrap) wrap.style.display = 'block';
-    let results = [];
+    const results = [];
     for (let i = 0; i < photos.length; i++) {
       // Already-uploaded photos (loaded during Edit) don't need re-encoding
       const base64 = photos[i].existingBase64 || await uploadPhotoFile(photos[i].file);
       results.push(base64);
       if (bar) bar.style.width = Math.round(((i + 1) / photos.length) * 100) + '%';
-    }
-    if (photoBytes(results) > PHOTO_BUDGET) {
-      for (const [max, q] of PHOTO_STEPS) {
-        results = await Promise.all(photos.map((p, i) => encodePhoto(p.file || p.existingBase64, max, q)));
-        if (photoBytes(results) <= PHOTO_BUDGET) break;
-      }
-      if (photoBytes(results) > PHOTO_BUDGET) throw new Error('De foto\'s zijn samen te groot, ook verkleind. Haal er een weg en probeer het opnieuw.');
-      showToast('De foto\'s waren samen te groot en zijn iets kleiner gemaakt, zodat ze passen.');
     }
     return results;
   }
@@ -1430,6 +1414,122 @@
     }
   }
 
+  // ── DISHES IN THE PLACE FORM (5 Dec 2026) ─────────────────────────────
+  // Eat and Drink: rate each dish on its own (a main can be better than the starter).
+  // Saved after the place itself, in the same dishes collection as dish-edit.html:
+  //   dishes/{id}: { placeColl, placeId, name, kind, course, rating, note, photo, createdAt, updatedAt }
+  // The photo is one of the place's own photos (Foto 1, Foto 2, ...). Whole stars only
+  // until app 2.0 is live.
+  const DISH_PREFIXES = ['r', 'd'];
+  const DISH_KINDS = ['Smash burger', 'Burger', 'Pizza', 'Pasta', 'Ramen', 'Sushi', 'Sandwich', 'Fries', 'Croissant', 'Pastry', 'Dessert', 'Ice cream', 'Coffee', 'Cocktail', 'Steak', 'Breakfast', 'Tacos', 'Steak tartare'];
+  const dishRows = {};     // prefix -> [{ id, name, kind, course, rating, note, photo, photoSel }]
+  const dishLoaded = {};   // prefix -> ids of the dishes this place had when editing began
+  const escA = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function dishPhotoOptions(prefix, row) {
+    const ph = (window.selectedPhotos[prefix] || []);
+    let html = '<option value="">Geen foto</option>';
+    let found = false;
+    ph.forEach((x, i) => {
+      const same = row.photo && x.existingBase64 === row.photo;
+      const sel = row.photoSel === 'i:' + i || (same && row.photoSel == null);
+      if (sel) found = true;
+      html += `<option value="i:${i}"${sel ? ' selected' : ''}>Foto ${i + 1}</option>`;
+    });
+    if (row.photo && !found && (row.photoSel == null || row.photoSel === 'keep')) html += '<option value="keep" selected>De foto van eerder</option>';
+    return html;
+  }
+  function drawDishes(prefix) {
+    const box = document.getElementById(prefix + 'Dishes'); if (!box) return;
+    const rows = dishRows[prefix] || [];
+    box.innerHTML = rows.map((r, i) => `
+      <div class="dish-row" data-i="${i}">
+        <input class="form-input" data-f="name" maxlength="80" placeholder="Gerecht, bv. Bavette met pepersaus" value="${escA(r.name)}" aria-label="Gerecht">
+        <input class="form-input" data-f="kind" maxlength="40" list="dishKindList" placeholder="Soort, bv. Steak" value="${escA(r.kind)}" aria-label="Soort">
+        <select class="form-input" data-f="course" aria-label="Gang"><option value="">Gang</option>${COURSES.map(([k, l]) => `<option value="${k}"${r.course === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <select class="form-input" data-f="rating" aria-label="Score">${[5, 4, 3, 2, 1].map(n => `<option value="${n}"${Math.round(r.rating || 5) === n ? ' selected' : ''}>${'★'.repeat(n)}</option>`).join('')}</select>
+        <select class="form-input" data-f="photoSel" aria-label="Foto">${dishPhotoOptions(prefix, r)}</select>
+        <button type="button" data-del="${i}" title="Gerecht weghalen" aria-label="Gerecht weghalen" style="background:none;border:none;color:#c33;font-size:18px;cursor:pointer;padding:4px 8px;">✕</button>
+      </div>`).join('') || '<p style="font-size:12px;color:var(--muted);margin-top:4px;">Nog geen gerechten.</p>';
+  }
+  DISH_PREFIXES.forEach(p => {
+    const after = document.getElementById(p + 'Opentable') || document.getElementById(p + 'GoFor');
+    if (!after || document.getElementById(p + 'Dishes')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'form-group';
+    wrap.innerHTML = `<label class="form-label">Gerechten (mag leeg)</label>
+      <p style="font-size:12px;color:var(--muted);margin-top:2px;">Elk gerecht een eigen score. Op de plekpagina staat het beste gerecht bovenaan bij "What to order".</p>
+      <div id="${p}Dishes"></div>
+      <button type="button" id="${p}DishAdd" style="margin-top:8px;background:none;border:1px dashed #D4521A;color:#D4521A;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:12px;font-weight:600;">+ Gerecht</button>`;
+    (after.closest('.form-group') || after.parentElement).insertAdjacentElement('afterend', wrap);
+    dishRows[p] = [];
+    drawDishes(p);
+    const box = document.getElementById(p + 'Dishes');
+    const take = e => {
+      const row = e.target.closest('.dish-row'); if (!row) return;
+      const r = dishRows[p][Number(row.dataset.i)], f = e.target.dataset.f; if (!r || !f) return;
+      r[f] = f === 'rating' ? Number(e.target.value) : e.target.value;
+    };
+    box.addEventListener('input', take);
+    box.addEventListener('change', take);
+    box.addEventListener('focusin', e => { if (e.target.dataset.f === 'photoSel') { const r = dishRows[p][Number(e.target.closest('.dish-row').dataset.i)]; e.target.innerHTML = dishPhotoOptions(p, r); } });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; dishRows[p].splice(Number(b.dataset.del), 1); drawDishes(p); });
+    document.getElementById(p + 'DishAdd').addEventListener('click', () => { dishRows[p].push({ name: '', kind: '', course: '', rating: 5, photo: '', photoSel: null }); drawDishes(p); });
+  });
+  if (!document.getElementById('dishRowCss')) {
+    const st = document.createElement('style'); st.id = 'dishRowCss';
+    st.textContent = '.dish-row{display:grid;grid-template-columns:2fr 1.3fr 1fr 0.9fr 1fr auto;gap:6px;margin-top:6px;align-items:center}.dish-row .form-input{min-width:0}@media(max-width:700px){.dish-row{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--border);border-radius:10px}.dish-row [data-f=name]{grid-column:1/-1}}';
+    document.head.appendChild(st);
+  }
+  if (!document.getElementById('dishKindList')) {
+    const dl = document.createElement('datalist'); dl.id = 'dishKindList';
+    dl.innerHTML = DISH_KINDS.map(k => `<option value="${k}">`).join('');
+    document.body.appendChild(dl);
+  }
+  // Read before saving: null = this form has no dishes; rows without a name are skipped.
+  function dishesOf(prefix) {
+    if (!document.getElementById(prefix + 'Dishes')) return null;
+    const rows = (dishRows[prefix] || []).map(r => ({ ...r, name: String(r.name || '').trim(), kind: String(r.kind || '').trim() })).filter(r => r.name);
+    const noKind = rows.find(r => !r.kind);
+    if (noKind) throw new Error(`Geef "${noKind.name}" een soort, bijvoorbeeld Steak. Gerechten van dezelfde soort vormen samen een Best-lijst.`);
+    return rows;
+  }
+  function clearDishes(prefix) { if (!dishRows[prefix]) return; dishRows[prefix] = []; delete dishLoaded[prefix]; drawDishes(prefix); }
+  async function loadDishesFor(prefix, coll, id) {
+    if (!document.getElementById(prefix + 'Dishes')) return;
+    dishRows[prefix] = []; dishLoaded[prefix] = [];
+    try {
+      const snap = await getDocs(query(collection(db, 'dishes'), where('placeId', '==', id)));
+      snap.docs.forEach(d => {
+        const x = d.data(); if (x.placeColl !== coll || x.placeId !== id) return;
+        dishLoaded[prefix].push(d.id);
+        dishRows[prefix].push({ id: d.id, name: x.name || '', kind: x.kind || '', course: cleanCourse(x.course), rating: Math.max(1, Math.min(5, Math.round(x.rating || 5))), ratingWas: x.rating, note: x.note || '', photo: x.photo || '', photoSel: null });
+      });
+    } catch (e) { console.log('Dishes could not load:', e.code || e); }
+    drawDishes(prefix);
+  }
+  // After the place itself is saved. A failure here never undoes the place.
+  async function saveDishes(prefix, coll, id, photos, rows) {
+    if (rows === null) return;
+    const before = dishLoaded[prefix] || [];
+    delete dishLoaded[prefix];
+    try {
+      const keep = new Set();
+      for (const r of rows) {
+        // photoSel: null = not touched (keep the photo it had), 'keep', 'i:N' = Foto N+1 of the place, '' = no photo.
+        const photo = r.photoSel == null || r.photoSel === 'keep' ? (r.photo || '') : r.photoSel.startsWith('i:') ? (photos[Number(r.photoSel.slice(2))] || '') : '';
+        // A half score set in dish-edit.html stays as it was when the stars were not changed here.
+        const rating = r.ratingWas && Math.round(r.ratingWas) === r.rating ? r.ratingWas : r.rating;
+        const data = { placeColl: coll, placeId: id, name: r.name.slice(0, 80), kind: r.kind.slice(0, 40), course: cleanCourse(r.course), rating, note: r.note || '', photo, updatedAt: serverTimestamp() };
+        if (r.id) { await updateDoc(doc(db, 'dishes', r.id), data); keep.add(r.id); }
+        else await addDoc(collection(db, 'dishes'), { ...data, createdAt: serverTimestamp() });
+      }
+      for (const old of before) if (!keep.has(old)) await deleteDoc(doc(db, 'dishes', old));
+    } catch (e) {
+      console.log('Dishes not saved:', e);
+      setTimeout(() => showToast('De plek is opgeslagen, maar de gerechten niet. Zet ze via 🍽️ Gerechten.'), 3200);
+    }
+  }
+
   function videoOf(prefix) {
     const el = document.getElementById(prefix + 'Video');
     if (!el) return null;
@@ -1523,6 +1623,7 @@
 
       // The OpenTable link from bookings/{coll}_{id} (all six forms).
       await loadOpentableFor(cfg.prefix, coll, id);
+      await loadDishesFor(cfg.prefix, coll, id);
 
       // Switch button into "update" mode
       window.editingId[cfg.prefix] = { coll, id };
@@ -1563,6 +1664,7 @@
     clearAutofill(prefix);
     delete otLoaded[prefix];
     setOpentable(prefix, '');
+    clearDishes(prefix);
     showToast('Bewerken geannuleerd.');
   };
 
@@ -1578,11 +1680,14 @@
     const goFor = goForOf(prefix);
     if (goFor !== null) data.goFor = goFor;
     const otUrl = opentableOf(prefix);
+    const dishRowsNow = dishesOf(prefix);
     const editing = window.editingId[prefix];
     if (editing && editing.coll === coll) {
       await updateDoc(doc(db, coll, editing.id), data);
       await saveOpentable(prefix, coll, editing.id, data.name, otUrl);
       setOpentable(prefix, '');
+      await saveDishes(prefix, coll, editing.id, data.photos || [], dishRowsNow);
+      clearDishes(prefix);
       clearAutofill(prefix);
       delete window.editingId[prefix];
       const cfg = EDIT_CONFIG[coll];
@@ -1596,6 +1701,9 @@
       delete otLoaded[prefix];
       await saveOpentable(prefix, coll, added.id, data.name, otUrl);
       setOpentable(prefix, '');
+      delete dishLoaded[prefix];
+      await saveDishes(prefix, coll, added.id, data.photos || [], dishRowsNow);
+      clearDishes(prefix);
       clearAutofill(prefix);
       const vEl = document.getElementById(prefix + 'Video');
       if (vEl) vEl.value = '';
