@@ -971,6 +971,21 @@
    ]
   },
   {
+   "slug": "date-night-addison",
+   "url": "/best/date-night-addison/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Date Night",
+   "dishKind": "",
+   "dest": "Addison",
+   "destSlug": "addison",
+   "country": "United States",
+   "title": "Best Date Night in Addison",
+   "places": [
+    "reviews/ET91M9H9ibgfTEKPfo1N"
+   ]
+  },
+  {
    "slug": "day-trip-overveen",
    "url": "/best/day-trip-overveen/",
    "kind": "tag",
@@ -983,6 +998,21 @@
    "title": "Best Day Trips from Overveen",
    "places": [
     "reviews/lDtb6Sh4mbz6Mi8d1ggL"
+   ]
+  },
+  {
+   "slug": "dinner-addison",
+   "url": "/best/dinner-addison/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Dinner",
+   "dishKind": "",
+   "dest": "Addison",
+   "destSlug": "addison",
+   "country": "United States",
+   "title": "Best Dinner Spots in Addison",
+   "places": [
+    "reviews/ET91M9H9ibgfTEKPfo1N"
    ]
   },
   {
@@ -1133,6 +1163,21 @@
    "title": "Best French Food in Los Angeles",
    "places": [
     "reviews/W9QELDdyqBTWb0vOTBY8"
+   ]
+  },
+  {
+   "slug": "french-onion-soup-addison",
+   "url": "/best/french-onion-soup-addison/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "French Onion Soup",
+   "dishKind": "",
+   "dest": "Addison",
+   "destSlug": "addison",
+   "country": "United States",
+   "title": "Best French Onion Soup in Addison",
+   "places": [
+    "reviews/ET91M9H9ibgfTEKPfo1N"
    ]
   },
   {
@@ -1661,6 +1706,21 @@
    ]
   },
   {
+   "slug": "restaurants-addison",
+   "url": "/best/restaurants-addison/",
+   "kind": "cat",
+   "cat": "eat",
+   "tag": "",
+   "dishKind": "",
+   "dest": "Addison",
+   "destSlug": "addison",
+   "country": "United States",
+   "title": "Best Restaurants in Addison",
+   "places": [
+    "reviews/ET91M9H9ibgfTEKPfo1N"
+   ]
+  },
+  {
    "slug": "restaurants-den-haag",
    "url": "/best/restaurants-den-haag/",
    "kind": "cat",
@@ -1868,6 +1928,21 @@
    "title": "Best Speakeasies in Aruba",
    "places": [
     "drinkspots/taCjjlMhPx423uh1hCGE"
+   ]
+  },
+  {
+   "slug": "steak-addison",
+   "url": "/best/steak-addison/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Steak",
+   "dishKind": "",
+   "dest": "Addison",
+   "destSlug": "addison",
+   "country": "United States",
+   "title": "Best Steak in Addison",
+   "places": [
+    "reviews/ET91M9H9ibgfTEKPfo1N"
    ]
   },
   {
@@ -2108,6 +2183,7 @@
    "title": "Best Restaurants Worldwide",
    "places": [
     "reviews/Nvoipq3Cb0m164DY68v5",
+    "reviews/ET91M9H9ibgfTEKPfo1N",
     "reviews/8OZrZVTWjYxCidYDCtto",
     "reviews/V6smAGuczzTNS1VAM7Nw",
     "reviews/x9QF2yqsWHnNFYT8xaro",
