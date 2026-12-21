@@ -145,6 +145,23 @@
    ]
   },
   {
+   "slug": "culture-amsterdam",
+   "url": "/best/culture-amsterdam/",
+   "kind": "cat",
+   "cat": "culture",
+   "tag": "",
+   "dishKind": "",
+   "dest": "Amsterdam",
+   "destSlug": "amsterdam",
+   "country": "Netherlands",
+   "title": "Best Culture Spots in Amsterdam",
+   "places": [
+    "culturespots/Xtyra488Ojxa3Z4f6h89",
+    "culturespots/aPaDdLDzc07OFUkBUNq6",
+    "culturespots/xIM3VXvs56JHvg7R73fP"
+   ]
+  },
+  {
    "slug": "italian-amsterdam",
    "url": "/best/italian-amsterdam/",
    "kind": "tag",
@@ -324,22 +341,6 @@
    "places": [
     "reviews/jcjirePMaWUjZKBBh9Wh",
     "reviews/Hf9gwbI6jGUcwmGz4xxB"
-   ]
-  },
-  {
-   "slug": "culture-amsterdam",
-   "url": "/best/culture-amsterdam/",
-   "kind": "cat",
-   "cat": "culture",
-   "tag": "",
-   "dishKind": "",
-   "dest": "Amsterdam",
-   "destSlug": "amsterdam",
-   "country": "Netherlands",
-   "title": "Best Culture Spots in Amsterdam",
-   "places": [
-    "culturespots/Xtyra488Ojxa3Z4f6h89",
-    "culturespots/xIM3VXvs56JHvg7R73fP"
    ]
   },
   {
@@ -2317,6 +2318,7 @@
    "title": "Best Culture Spots Worldwide",
    "places": [
     "culturespots/Xtyra488Ojxa3Z4f6h89",
+    "culturespots/aPaDdLDzc07OFUkBUNq6",
     "culturespots/xIM3VXvs56JHvg7R73fP"
    ]
   },
