@@ -1363,6 +1363,21 @@
    ]
   },
   {
+   "slug": "hotels-milan",
+   "url": "/best/hotels-milan/",
+   "kind": "cat",
+   "cat": "stay",
+   "tag": "",
+   "dishKind": "",
+   "dest": "Milan",
+   "destSlug": "milan",
+   "country": "Italy",
+   "title": "Best Hotels in Milan",
+   "places": [
+    "hotelreviews/2bliImQ01hUmFI0B47fi"
+   ]
+  },
+  {
    "slug": "infinity-pool-dubai",
    "url": "/best/infinity-pool-dubai/",
    "kind": "tag",
@@ -2261,6 +2276,7 @@
    "title": "Best Hotels Worldwide",
    "places": [
     "hotelreviews/HXa7KaWjZt5sK8eCi97B",
+    "hotelreviews/2bliImQ01hUmFI0B47fi",
     "hotelreviews/lKF4AcgPenl7jFruaVvG",
     "hotelreviews/Wv8JwvQT7KyesvEXJnVE",
     "hotelreviews/VBrmEbGA5F1dKTsXR01K",
