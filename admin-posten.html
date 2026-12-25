@@ -65,6 +65,7 @@
   .grid small { color: var(--muted); }
   .grid .done img { opacity: 0.45; }
   .steps { list-style: none; display: grid; gap: 1.1rem; }
+  .cover { width: 135px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 0.6rem; }
   .steps h3 { font-size: 16px; margin-bottom: 0.4rem; }
   .cap { white-space: pre-wrap; background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem; font-size: 14px; margin-bottom: 0.6rem; overflow-wrap: anywhere; }
   .btn { min-height: 44px; }
@@ -147,16 +148,18 @@
     clear();
     const r = REELS.find(x => x.n === n); if (!r) return;
     cur = r;
-    const src = '/reels/' + r.file;
+    const src = '/reels/' + r.file, nr = String(r.n).padStart(2, '0'), cover = '/reels/c/' + nr + '.jpg';
+    let step = 0, covFile = null;
     root.innerHTML = `<p class="small"><a href="#" id="back" style="color:var(--accent)">← Alle reels</a></p>
       <h2 class="title" style="margin:.4rem 0 1rem">${esc(r.name)}</h2>${r.check ? `<p class="warn" style="margin-bottom:1rem">${esc(r.check)}</p>` : ''}
       <section class="editor"><div><video id="vid" controls playsinline preload="metadata" poster="/reels/p/${String(r.n).padStart(2, '0')}.jpg" src="${esc(src)}"></video></div>
       <ol class="steps">
-        <li><h3>1. Kopieer de caption</h3><div class="cap" id="cap">${esc(r.caption)}</div><button class="btn" type="button" id="copy">Kopieer caption</button></li>
-        <li><h3>2. Deel de video</h3><div class="row" style="margin-top:0"><button class="btn btn-main" type="button" id="share" disabled>Video klaarzetten…</button><a class="btn" id="dl" href="${esc(src)}" download="${esc(r.file)}">Opslaan</a></div>
+        ${where === 'ig' ? `<li><h3>${++step}. Bewaar de omslag</h3><img class="cover" alt="Omslag voor ${esc(r.name)}" src="${cover}"><button class="btn" type="button" id="cov">Omslag bewaren</button><p class="small" style="margin-top:.5rem">In dezelfde stijl als je andere posts. Kies deze foto straks bij "Omslag".</p></li>` : ''}
+        <li><h3>${++step}. Kopieer de caption</h3><div class="cap" id="cap">${esc(r.caption)}</div><button class="btn" type="button" id="copy">Kopieer caption</button></li>
+        <li><h3>${++step}. Deel de video</h3><div class="row" style="margin-top:0"><button class="btn btn-main" type="button" id="share" disabled>Video klaarzetten…</button><a class="btn" id="dl" href="${esc(src)}" download="${esc(r.file)}">Opslaan</a></div>
           <p class="small" id="hint" style="margin-top:.5rem"></p></li>
-        <li><h3>3. In ${APPS[where]}</h3><p class="small">${where === 'tt' ? 'Controleer dat je op <b>@strongfoodie</b> zit. ' : ''}Voeg muziek toe, zacht onder je stem. Plak de caption en zet het AI-label aan.</p></li>
-        <li><h3>4. Klaar?</h3><button class="btn" type="button" id="done">${isDone(r) ? 'Toch niet geplaatst' : 'Geplaatst op ' + APPS[where]}</button></li>
+        <li><h3>${++step}. In ${APPS[where]}</h3><p class="small">${where === 'tt' ? 'Controleer dat je op <b>@strongfoodie</b> zit. ' : 'Controleer dat je op <b>@strongfoodie_</b> zit. Tik op Omslag en kies de bewaarde foto uit je filmrol. '}Voeg muziek toe, zacht onder je stem. Plak de caption en zet het AI-label aan.</p></li>
+        <li><h3>${++step}. Klaar?</h3><button class="btn" type="button" id="done">${isDone(r) ? 'Toch niet geplaatst' : 'Geplaatst op ' + APPS[where]}</button></li>
       </ol></section>`;
     scrollTo(0, 0);
     $('back').onclick = e => { e.preventDefault(); home(); };
@@ -165,6 +168,14 @@
       catch (e) { const s = getSelection(); s.selectAllChildren($('cap')); $('copy').textContent = 'Tekst geselecteerd, kopieer hem zelf'; }
     };
     $('done').onclick = async () => { $('done').disabled = true; await mark(r, !isDone(r)); if (cur === r) home(); };
+    if ($('cov')) {
+      const name = r.file.replace('.mp4', '-omslag.jpg');
+      fetch(cover).then(x => x.ok ? x.blob() : Promise.reject(x.status)).then(b => { covFile = new File([b], name, { type: 'image/jpeg' }); }).catch(e => console.log('Omslag niet geladen:', e));
+      $('cov').onclick = () => {
+        if (covFile && navigator.canShare && navigator.canShare({ files: [covFile] })) { navigator.share({ files: [covFile] }).catch(() => {}); return; }
+        const a = document.createElement('a'); a.href = cover; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      };
+    }
     // The share sheet must open straight from a tap, so the video is fetched first.
     try {
       const res = await fetch(src); if (!res.ok) throw new Error(res.status);
