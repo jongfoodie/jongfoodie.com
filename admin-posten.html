@@ -56,16 +56,20 @@
     .editor canvas, .editor video { max-width: 240px; margin: 0 auto; }
   }
   [hidden] { display: none !important; }
-  .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
   .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
   .grid button { text-align: left; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
   .grid img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--border); background: #EFE8DD; }
+  .grid.sw img { aspect-ratio: 4 / 5; }
   .grid b { display: block; line-height: 1.3; margin-top: 0.4rem; }
   .grid small { color: var(--muted); }
   .grid .done img { opacity: 0.45; }
   .steps { list-style: none; display: grid; gap: 1.1rem; }
   .cover { width: 135px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 0.6rem; }
+  .swipe { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 12px; }
+  .swipe img { width: 86%; flex: none; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; scroll-snap-align: start; }
+  .editor > * { min-width: 0; }
   .steps h3 { font-size: 16px; margin-bottom: 0.4rem; }
   .cap { white-space: pre-wrap; background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem; font-size: 14px; margin-bottom: 0.6rem; overflow-wrap: anywhere; }
   .btn { min-height: 44px; }
@@ -98,10 +102,13 @@
   const db = getFirestore(app);
   const root = document.getElementById('root'), $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const APPS = { ig: 'Instagram', tt: 'TikTok' }, KEY = 'sf_posted_reels';
+  const APPS = { sw: 'Instagram', ig: 'Instagram', tt: 'TikTok' }, TABS = { sw: 'Insta swipe-post', ig: 'Insta reel', tt: 'TikTok' }, KEY = 'sf_posted_reels';
   const REF = doc(db, 'site', 'postedReels');
-  let REELS = [], posted = {}, where = 'ig', show = 'todo', q = '', cur = null, file = null, url = '', saveNote = '';
+  let REELS = [], posted = {}, where = 'sw', show = 'todo', q = '', cur = null, file = null, url = '', saveNote = '';
 
+  const pad = n => String(n).padStart(2, '0');
+  const pool = () => where === 'sw' ? REELS.filter(r => r.slides) : REELS;
+  const slidesOf = r => [...Array(r.slides).keys()].map(i => `/reels/s/${pad(r.n)}-${i + 1}.jpg`).concat('/reels/s/end.jpg');
   const isDone = r => !!(posted[r.n] && posted[r.n][where]);
   const local = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
 
@@ -122,19 +129,19 @@
 
   function list() {
     clear();
-    const f = q.trim().toLowerCase(), n = REELS.filter(isDone).length;
-    const hits = REELS.filter(r => (show === 'done' ? isDone(r) : show === 'todo' ? !isDone(r) : true) && (!f || (r.name + ' ' + r.caption).toLowerCase().includes(f)));
-    const cards = L => L.map(r => `<button type="button" data-n="${r.n}" class="${isDone(r) ? 'done' : ''}"><img alt="" loading="lazy" src="/reels/p/${String(r.n).padStart(2, '0')}.jpg"><b>${esc(r.name)}</b><small>${esc(r.stars ? r.stars + '/5' : 'Nog geen score')}</small></button>`).join('');
+    const f = q.trim().toLowerCase(), P = pool(), n = P.filter(isDone).length;
+    const hits = P.filter(r => (show === 'done' ? isDone(r) : show === 'todo' ? !isDone(r) : true) && (!f || (r.name + ' ' + r.caption).toLowerCase().includes(f)));
+    const cards = L => L.map(r => `<button type="button" data-n="${r.n}" class="${isDone(r) ? 'done' : ''}"><img alt="" loading="lazy" src="${where === 'sw' ? `/reels/s/${pad(r.n)}-1.jpg` : `/reels/p/${pad(r.n)}.jpg`}"><b>${esc(r.name)}</b><small>${esc(r.stars ? r.stars + '/5' : 'Nog geen score')}</small></button>`).join('');
     const ok = hits.filter(r => !r.check), chk = hits.filter(r => r.check);
-    $('res').innerHTML = `<p class="small">${n} van ${REELS.length} geplaatst op ${APPS[where]}.</p>${saveNote ? `<p class="warn">${esc(saveNote)}</p>` : ''}` +
-      (ok.length ? `<div class="grid">${cards(ok)}</div>` : '') +
-      (chk.length ? `<span class="lab">Eerst zelf nakijken</span><div class="grid">${cards(chk)}</div>` : '') +
+    $('res').innerHTML = `<p class="small">${n} van ${P.length} geplaatst (${TABS[where]}).</p>${saveNote ? `<p class="warn">${esc(saveNote)}</p>` : ''}` +
+      (ok.length ? `<div class="grid ${where}">${cards(ok)}</div>` : '') +
+      (chk.length ? `<span class="lab">Eerst zelf nakijken</span><div class="grid ${where}">${cards(chk)}</div>` : '') +
       (hits.length ? '' : '<p class="small" style="margin-top:1rem">Niets gevonden.</p>');
   }
   function home() {
     cur = null;
-    root.innerHTML = `<h2 class="title">Posten</h2><p class="lead">Kies een reel en deel hem met je app. Muziek kies je daar.</p>
-      <div class="tabs">${Object.keys(APPS).map(k => `<button class="btn" type="button" data-app="${k}" aria-pressed="${k === where}">${APPS[k]}</button>`).join('')}</div>
+    root.innerHTML = `<h2 class="title">Posten</h2><p class="lead">Kies een plek en deel hem met je app. Muziek kies je daar.</p>
+      <div class="tabs">${Object.keys(APPS).map(k => `<button class="btn" type="button" data-app="${k}" aria-pressed="${k === where}">${TABS[k]}</button>`).join('')}</div>
       <div class="two"><input type="search" id="q" placeholder="Zoek een plek of stad" aria-label="Zoek een plek of stad" value="${esc(q)}">
       <select id="show" aria-label="Status"><option value="todo">Nog plaatsen</option><option value="done">Geplaatst</option><option value="all">Alles</option></select></div><div id="res" style="margin-top:1rem"></div>`;
     $('show').value = show;
@@ -143,6 +150,50 @@
     list();
   }
   function clear() { if (url) URL.revokeObjectURL(url); url = ''; file = null; }
+
+  // Buttons that the swipe post and the reel share.
+  function wire(r) {
+    $('back').onclick = e => { e.preventDefault(); home(); };
+    $('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(r.caption); $('copy').textContent = 'Gekopieerd ✓'; }
+      catch (e) { const s = getSelection(); s.selectAllChildren($('cap')); $('copy').textContent = 'Tekst geselecteerd, kopieer hem zelf'; }
+    };
+    $('done').onclick = async () => { $('done').disabled = true; await mark(r, !isDone(r)); if (cur === r) home(); };
+  }
+
+  // A swipe post: cover, what to order, the review and the end slide (photos, no video).
+  async function openSwipe(n) {
+    clear();
+    const r = REELS.find(x => x.n === n); if (!r || !r.slides) return;
+    cur = r;
+    const srcs = slidesOf(r), base = r.file.replace('.mp4', '');
+    root.innerHTML = `<p class="small"><a href="#" id="back" style="color:var(--accent)">← Alle plekken</a></p>
+      <h2 class="title" style="margin:.4rem 0 1rem">${esc(r.name)}</h2>
+      <section class="editor"><div><div class="swipe" tabindex="0" aria-label="Foto's van de post, swipe opzij">${srcs.map((s, i) => `<img alt="Foto ${i + 1} van ${srcs.length}" src="${s}">`).join('')}</div><p class="small" style="margin-top:.5rem">${srcs.length} foto's, swipe opzij</p></div>
+      <ol class="steps">
+        <li><h3>1. Kopieer de caption</h3><div class="cap" id="cap">${esc(r.caption)}</div><button class="btn" type="button" id="copy">Kopieer caption</button></li>
+        <li><h3>2. Bewaar de foto's</h3><button class="btn btn-main" type="button" id="share" disabled>Foto's klaarzetten…</button><p class="small" id="hint" style="margin-top:.5rem"></p></li>
+        <li><h3>3. In Instagram</h3><p class="small">Controleer dat je op <b>@strongfoodie_</b> zit. Tik op +, kies Post en selecteer de ${srcs.length} foto's in deze volgorde. Voeg muziek toe en plak de caption.</p></li>
+        <li><h3>4. Klaar?</h3><button class="btn" type="button" id="done">${isDone(r) ? 'Toch niet geplaatst' : 'Geplaatst op Instagram'}</button></li>
+      </ol></section>`;
+    scrollTo(0, 0);
+    wire(r);
+    try {
+      const files = await Promise.all(srcs.map(async (s, i) => {
+        const x = await fetch(s); if (!x.ok) throw new Error(x.status);
+        return new File([await x.blob()], `${base}-${i + 1}.jpg`, { type: 'image/jpeg' });
+      }));
+      if (cur !== r) return;
+      const b = $('share'); b.disabled = false; b.textContent = `Bewaar ${files.length} foto's`;
+      if (navigator.canShare && navigator.canShare({ files })) {
+        $('hint').textContent = `Kies "Bewaar ${files.length} afbeeldingen". Dan staan ze in de goede volgorde in je Foto's.`;
+        b.onclick = () => navigator.share({ files }).catch(e => { if (e.name !== 'AbortError') $('hint').textContent = 'Bewaren lukte niet. Houd elke foto hierboven ingedrukt om hem te bewaren.'; });
+      } else {
+        $('hint').textContent = 'De foto\'s komen in je map Downloads. Sta meerdere downloads toe als je browser dat vraagt.';
+        b.onclick = async () => { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(z => setTimeout(z, 400)); } };
+      }
+    } catch (e) { console.log('Foto\'s niet geladen:', e); if (cur === r) { $('share').hidden = true; $('hint').textContent = 'De foto\'s laden niet. Ververs de pagina.'; } }
+  }
 
   async function open(n) {
     clear();
@@ -162,12 +213,7 @@
         <li><h3>${++step}. Klaar?</h3><button class="btn" type="button" id="done">${isDone(r) ? 'Toch niet geplaatst' : 'Geplaatst op ' + APPS[where]}</button></li>
       </ol></section>`;
     scrollTo(0, 0);
-    $('back').onclick = e => { e.preventDefault(); home(); };
-    $('copy').onclick = async () => {
-      try { await navigator.clipboard.writeText(r.caption); $('copy').textContent = 'Gekopieerd ✓'; }
-      catch (e) { const s = getSelection(); s.selectAllChildren($('cap')); $('copy').textContent = 'Tekst geselecteerd, kopieer hem zelf'; }
-    };
-    $('done').onclick = async () => { $('done').disabled = true; await mark(r, !isDone(r)); if (cur === r) home(); };
+    wire(r);
     if ($('cov')) {
       const name = r.file.replace('.mp4', '-omslag.jpg');
       fetch(cover).then(x => x.ok ? x.blob() : Promise.reject(x.status)).then(b => { covFile = new File([b], name, { type: 'image/jpeg' }); }).catch(e => console.log('Omslag niet geladen:', e));
@@ -193,7 +239,7 @@
   root.addEventListener('click', e => {
     const a = e.target.closest('[data-app]'), c = e.target.closest('[data-n]');
     if (a) { where = a.dataset.app; home(); }
-    if (c) open(Number(c.dataset.n));
+    if (c) (where === 'sw' ? openSwipe : open)(Number(c.dataset.n));
   });
 
   onAuthStateChanged(auth, async user => {
