@@ -24,6 +24,7 @@
       ['admin-home.html', '🏠', 'Homepage'],
       ['admin-cities.html', '🏙️', 'Stadsfoto’s'],
       ['admin-reels.html', '🎬', 'Reels'],
+      ['admin-posten.html', '📲', 'Posten'],
       ['admin-battles.html', '⚔️', 'Battles'],
       ['admin-openings.html', '🆕', 'Nieuwe openingen']]],
     ['Leden', [

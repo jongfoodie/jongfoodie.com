@@ -35,6 +35,8 @@ self.addEventListener('fetch', event => {
   // Only this website's own pages and files. The database, fonts and analytics
   // go straight to the network, without a detour through this worker.
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  // The reels for the admin are large: never keep them in the cache.
+  if (new URL(event.request.url).pathname.startsWith('/reels/')) return;
   event.respondWith(
     fetch(event.request).then(response => {
       const clone = response.clone();
