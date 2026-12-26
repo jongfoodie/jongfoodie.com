@@ -407,7 +407,10 @@ function listPre(l, top, what) {
     const loc = (p.dish ? p.place.town || p.place.destination : p.town || p.destination) || '';
     return `<li><a href="${attr(urlOfItem(p))}">${text(nameOfItem(p))}</a>${p.rating ? ` · ${score(p.rating)}/5` : ''}${loc && loc !== l.dest ? ` · ${text(loc)}` : ''}${p.review ? `<br><span class="sf-meta">${text(oneLine(p.review, 160))}</span>` : ''}</li>`;
   }).join('');
-  return `<section class="sf-pre"><p class="sf-crumb"><a href="/">Strong Foodie</a> › <a href="/best.html">Best of</a>${l.dest ? ` › ${text(l.dest)}` : ''}</p><h1>${text(l.title)}</h1>${paras(intro)}<ol>${items}</ol><p class="sf-wait">Loading photos and more lists…</p></section>`;
+  // Short answer first, so search engines and AI assistants can quote it as is.
+  const month = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
+  const answer = top.length ? `<p class="sf-answer"><strong>Short answer (Strong Foodie, ${month}):</strong> ${text(l.title)}: ${top.slice(0, 3).map((p, i) => `${i + 1}. ${text(nameOfItem(p))}${p.rating ? ` (${score(p.rating)}/5)` : ''}`).join(', ')}. Every place visited in person, and Strong Foodie always pays for its own food.</p>` : '';
+  return `<section class="sf-pre"><p class="sf-crumb"><a href="/">Strong Foodie</a> › <a href="/best.html">Best of</a>${l.dest ? ` › ${text(l.dest)}` : ''}</p><h1>${text(l.title)}</h1>${answer}${paras(intro)}<ol>${items}</ol><p class="sf-wait">Loading photos and more lists…</p></section>`;
 }
 const listLd = (name, items, ordered) => ({
   '@context': 'https://schema.org', '@type': 'ItemList', name,
