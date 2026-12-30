@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "videos": [
+  {
+   "key": "reviews/aV7neu8odXP0dotTMdZz",
+   "video": "https://www.youtube.com/shorts/d5A4u7uXHzk",
+   "date": "2026-12-28",
+   "source": "hand",
+   "name": "Boergeert",
+   "url": "/p/boergeert-aV7neu8odXP0dotTMdZz/",
+   "where": "Amsterdam",
+   "rating": 4,
+   "cat": "eat",
+   "emoji": "🍽️",
+   "photo": "https://strongfoodie.com/og/reviews-aV7neu8odXP0dotTMdZz.jpg"
+  },
+  {
+   "key": "healthspots/BvdrQsC4wyabEstW21Hg",
+   "video": "https://www.youtube.com/shorts/xM9WdnC0VlU",
+   "date": "2026-12-25",
+   "source": "youtube",
+   "name": "HARDCORE Fitness Center",
+   "url": "/p/hardcore-fitness-center-BvdrQsC4wyabEstW21Hg/",
+   "where": "Oranjestad",
+   "rating": 5,
+   "cat": "health",
+   "emoji": "💪",
+   "photo": ""
+  },
+  {
+   "key": "reviews/ixFdSSrfLTc46Jhe9pCM",
+   "video": "https://www.youtube.com/shorts/up5gJB9A2lI",
+   "date": "2026-12-24",
+   "source": "hand",
+   "name": "BUNS",
+   "url": "/p/buns-ixFdSSrfLTc46Jhe9pCM/",
+   "where": "Amsterdam",
+   "rating": 4,
+   "cat": "eat",
+   "emoji": "🍔",
+   "photo": "https://strongfoodie.com/og/reviews-ixFdSSrfLTc46Jhe9pCM.jpg"
+  },
+  {
+   "key": "reviews/Nvoipq3Cb0m164DY68v5",
+   "video": "https://www.tiktok.com/@strongfoodie/video/7714717182055157025",
+   "date": "2026-12-01",
+   "source": "hand",
+   "name": "Rogue",
+   "url": "/p/rogue-Nvoipq3Cb0m164DY68v5/",
+   "where": "Den Haag",
+   "rating": 5,
+   "cat": "eat",
+   "emoji": "🍽️",
+   "photo": "https://strongfoodie.com/og/N5ggy2KLxQqmmYhXB4fE.jpg"
+  },
+  {
+   "key": "healthspots/qyO8bZqrxGTQeCZTVpNm",
+   "video": "https://vm.tiktok.com/ZGdX48x3v/",
+   "date": "2026-11-04",
+   "source": "admin",
+   "name": "TrainMore",
+   "url": "/p/trainmore-qyO8bZqrxGTQeCZTVpNm/",
+   "where": "Amsterdam",
+   "rating": 4,
+   "cat": "health",
+   "emoji": "💪",
+   "photo": ""
+  },
+  {
+   "key": "reviews/Hf9gwbI6jGUcwmGz4xxB",
+   "video": "https://www.tiktok.com/@strongfoodie/video/7701298835972246806",
+   "date": "2026-10-27",
+   "source": "hand",
+   "name": "Rosèl Amsterdam",
+   "url": "/p/rosel-amsterdam-Hf9gwbI6jGUcwmGz4xxB/",
+   "where": "Amsterdam",
+   "rating": 4,
+   "cat": "eat",
+   "emoji": "🥪",
+   "photo": "https://strongfoodie.com/og/fFWzANxaSGQNGanLqB6t.jpg"
+  }
+ ]
+}

@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Strong Foodie">
 <meta property="og:title" content="Zum Barbarossa, Amsterdam: review 5/5">
 <meta property="og:description" content="Rated 5/5 by Strong Foodie. Perfect for your birthday when you've just turned 18. Drink spot in Amsterdam. Visited by Strong Foodie, no paid reviews.">
-<meta property="og:image" content="https://strongfoodie.com/images/og-strongfoodie.jpg">
+<meta property="og:image" content="https://strongfoodie.com/og/card-drinkspots-eVe2VLI6mZ8CI1jlCLwC.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -44,6 +44,16 @@
   .place-empty a, .back a, .crumbs a { color: var(--accent); text-decoration: none; }
   .crumbs { font-size: 12px; color: var(--muted); margin-bottom: 1rem; overflow-wrap: anywhere; }
   .place { background: var(--warm-white); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+  .video-load { position: relative; display: flex; align-items: flex-end; gap: 12px; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; padding: 14px; border: 0; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #3D2F1A 0%, #1A1208 100%); color: #fff; font: 600 15px 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
+  .video-load.is-tall { max-width: 260px; aspect-ratio: 9 / 14; }
+  .video-load img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video-load::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(26,18,8,0.88)); }
+  .video-load .vl-play { position: relative; z-index: 1; flex: 0 0 46px; height: 46px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; padding-left: 3px; }
+  .video-load .vl-text { position: relative; z-index: 1; line-height: 1.3; }
+  .video-load small { display: block; font-weight: 400; font-size: 12px; opacity: 0.85; }
+  .video-load:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .could-better { margin: 0.9rem 0; padding: 0.8rem 1rem; border-left: 3px solid var(--accent); background: rgba(212,82,26,0.06); border-radius: 0 10px 10px 0; }
+  .could-better b { display: block; font-size: 13px; margin-bottom: 2px; }
   .hero-photo { position: relative; width: 100%; height: 340px; overflow: hidden; background: linear-gradient(135deg, #3D2F1A 0%, var(--ink) 100%); display: flex; align-items: center; justify-content: center; }
   .hero-photo.has-photo { height: auto; max-height: min(78vh, 680px); background: var(--ink); }
   .hero-backdrop { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.75); }
@@ -309,6 +319,7 @@
   import { socialHtml, wireSocial } from "./js/sf-social.js?v=3";
   import { locate, destinationUrl, placeUrl, SITE } from "./js/sf-places.js?v=7";
   import { highlightsRow } from "./js/sf-highlights.js?v=9";
+  import { videoInfo, loadVideos } from "./js/sf-videos.js?v=1";
   import { countView } from "./js/sf-views.js?v=2";
   import { loadPartners, loadBooking, bookingButton, bookingButtonHtml, partnerNoteHtml } from "./js/sf-booking.js?v=4";
   import { loadOpenings, openingLabel, isUpcoming } from "./js/sf-openings.js?v=1";
@@ -445,6 +456,8 @@
       addedByUserId: r.addedByUserId || '',
       // Merdan's own video of the visit (TikTok, Instagram or YouTube), set in the admin.
       video: !member && typeof r.reviewVideo === 'string' ? r.reviewVideo.trim().slice(0, 400) : '',
+      // What could be better, in Merdan's words, set in the admin (30 Dec 2026).
+      better: !member && typeof r.couldBeBetter === 'string' ? r.couldBeBetter.trim().slice(0, 400) : '',
       // What the place is good for, chosen by Strong Foodie in the admin (js/sf-gofor.js).
       goFor: member ? [] : goForLabels(r.goFor),
       created: toDate(r.createdAt),
@@ -468,29 +481,6 @@
     box.appendChild(f);
     b.replaceWith(box);
   });
-
-  // A TikTok, Instagram or YouTube link → where it plays. Other links: none.
-  function videoInfo(raw) {
-    let u;
-    try { u = new URL(String(raw).trim()); } catch (e) { return null; }
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
-    const h = u.hostname.replace(/^(www|m|vm|vt)\./, '').toLowerCase(), path = u.pathname;
-    let m;
-    if (h === 'tiktok.com') {
-      m = path.match(/\/video\/(\d{8,25})/);
-      return { site: 'TikTok', url: u.href, tall: true, embed: m ? 'https://www.tiktok.com/embed/v2/' + m[1] : '' };
-    }
-    if (h === 'instagram.com') {
-      m = path.match(/^\/(reel|reels|p|tv)\/([A-Za-z0-9_-]{5,40})/);
-      return { site: 'Instagram', url: u.href, tall: true, embed: m ? `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed` : '' };
-    }
-    if (h === 'youtube.com' || h === 'youtu.be') {
-      const id = h === 'youtu.be' ? path.slice(1).split('/')[0] : (u.searchParams.get('v') || (path.match(/^\/(shorts|embed|live)\/([A-Za-z0-9_-]{6,20})/) || [])[2]);
-      const ok = id && /^[A-Za-z0-9_-]{6,20}$/.test(id);
-      return { site: 'YouTube', url: u.href, tall: /^\/shorts\//.test(path), embed: ok ? 'https://www.youtube-nocookie.com/embed/' + id : '' };
-    }
-    return null;
-  }
 
   // In the catalogue the "city" field often holds a whole address
   // ("8361 Beverly Blvd, Los Angeles", "Singel 83, 1012 VE Amsterdam").
@@ -608,14 +598,14 @@
       const v = videoInfo(p.video);
       if (!v) return '';
       return `<section class="block video-block"><h2>Watch the visit</h2>
-        ${v.embed ? `<button type="button" class="video-load" data-embed="${esc(v.embed)}" data-tall="${v.tall ? '1' : ''}" style="display:flex;align-items:center;gap:10px;width:100%;max-width:${v.tall ? '340px' : '560px'};padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:#1A1208;color:#fff;font:600 15px 'DM Sans',sans-serif;cursor:pointer;">
-          <span style="font-size:22px;">▶</span><span>Play the video<br><span style="font-weight:400;font-size:12px;opacity:0.7;">Loads ${esc(v.site)}</span></span></button>` : ''}
+        ${v.embed ? `<button type="button" class="video-load${v.tall ? ' is-tall' : ''}" data-embed="${esc(v.embed)}" data-tall="${v.tall ? '1' : ''}" aria-label="Play the video of ${esc(p.name)}, loads ${esc(v.site)}">
+          ${p.photos.length ? `<img data-photo="${esc(p.photos[0])}" alt="" hidden>` : ''}<span class="vl-play" aria-hidden="true">▶</span><span class="vl-text">Play the video<small>Loads ${esc(v.site)}</small></span></button>` : ''}
         <p class="muted" style="margin-top:0.6rem;"><a href="${esc(v.url)}" target="_blank" rel="noopener">${v.embed ? 'Or open it on' : 'Watch it on'} ${esc(v.site)} ↗</a></p>
       </section>`;
     }
     const reviewBlock = p.member
       ? (p.tip || p.review ? `<section class="block"><h2>Tip from ${esc(p.author)}</h2>${p.tip ? `<p class="lead">${esc(p.tip)}</p>` : ''}${p.review ? `<p>${esc(p.review)}</p>` : ''}<p class="muted">Added by ${p.addedByUserId ? `<a href="member.html?u=${encodeURIComponent(p.addedByUserId)}">${esc(p.author)}</a>` : esc(p.author)}, a Strong Foodie member. Not visited by Strong Foodie yet.<span id="spotReportWrap"> · ${reportButton('Report this place')}</span></p></section>` : `<section class="block"><p class="muted">Added by ${p.addedByUserId ? `<a href="member.html?u=${encodeURIComponent(p.addedByUserId)}">${esc(p.author)}</a>` : esc(p.author)}, a Strong Foodie member. Not visited by Strong Foodie yet.<span id="spotReportWrap"> · ${reportButton('Report this place')}</span></p></section>`)
-      : (p.review ? `<section class="block"><h2>The review</h2><p class="review-text">${esc(p.review)}</p><p class="muted">By ${(p.author === 'Jong Foodie' || p.author === 'Strong Foodie') ? '<a href="member.html?u=strongfoodie">Strong Foodie</a>' : esc(p.author)}</p>${isOldVisit(p.date) ? '<p class="old-review">Older review. Things may have changed.</p>' : ''}</section>` : '');
+      : (p.review ? `<section class="block"><h2>The review</h2><p class="review-text">${esc(p.review)}</p>${p.better ? `<p class="could-better"><b>What could be better</b>${esc(p.better)}</p>` : ''}<p class="muted">By ${(p.author === 'Jong Foodie' || p.author === 'Strong Foodie') ? '<a href="member.html?u=strongfoodie">Strong Foodie</a>' : esc(p.author)}</p>${isOldVisit(p.date) ? '<p class="old-review">Older review. Things may have changed.</p>' : ''}</section>` : '');
 
     const tags = p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '';
 
@@ -658,7 +648,7 @@
       </article>
 
       ${reviewBlock}
-      ${videoBlock(p)}
+      <div id="videoSlot">${videoBlock(p)}</div>
       <section class="block" id="dishesBlock" hidden><h2>What to order</h2><div class="dishes" id="dishList"></div></section>
       <section class="block" id="placeHighlights" hidden></section>
       ${tags ? `<section class="block">${tags}</section>` : ''}
@@ -691,6 +681,14 @@
       document.getElementById('heroZoom').addEventListener('click', openFull);
     }
     hydratePhotos(document.getElementById('placeRoot'));
+    // No video set in the admin: maybe one was found on the channel (videos.json).
+    if (!p.member && !p.video) loadVideos().then(list => {
+      const found = list.find(v => v.key === `${p.coll}/${p.id}`), slot = document.getElementById('videoSlot');
+      if (!found || !slot) return;
+      p.video = found.video;
+      slot.innerHTML = videoBlock(p);
+      hydratePhotos(slot);
+    });
     document.querySelectorAll('.thumb').forEach(btn => btn.addEventListener('click', () => {
       const i = +btn.dataset.i;
       document.querySelectorAll('.thumb').forEach(b => b.classList.toggle('active', b === btn));
@@ -1731,6 +1729,6 @@ function declineCookies(){
 </script>
 <script type="module" src="js/sf-account-nav.js?v=4"></script>
 <script src="js/sf-nl-prompt.js?v=1" defer></script>
-<script type="module">import { mountAsk } from "/js/sf-ask.js?v=1"; mountAsk();</script>
+<script type="module">import { mountAsk } from "/js/sf-ask.js?v=2"; mountAsk();</script>
 </body>
 </html>
