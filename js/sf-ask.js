@@ -255,6 +255,9 @@ export function answer(question, all, ctx = {}, opts = {}) {
 const CSS = `
 .ask-btn { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9000; border: 0; border-radius: 28px; background: #B4471A; color: #fff; font: 600 15px 'DM Sans', system-ui, sans-serif; padding: 13px 18px; min-height: 48px; box-shadow: 0 8px 24px rgba(26,18,8,0.28); cursor: pointer; }
 .ask-btn[hidden], .ask[hidden] { display: none; }
+.ask-ic { display: none; }
+/* On a phone a small round button, so it does not cover names and buttons. */
+@media (max-width: 700px) { .ask-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; } .ask-tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ask-ic { display: block; margin: auto; } }
 .ask { position: fixed; right: 16px; bottom: 16px; z-index: 9600; width: 390px; height: min(640px, calc(100dvh - 32px)); background: #FAF7F2; color: #1A1208; border-radius: 20px; box-shadow: 0 20px 60px rgba(26,18,8,0.35); display: flex; flex-direction: column; overflow: hidden; font-family: 'DM Sans', system-ui, sans-serif; text-align: left; }
 @media (max-width: 560px) { .ask { inset: 0; width: auto; height: 100dvh; border-radius: 0; } }
 .ask * { box-sizing: border-box; }
@@ -311,7 +314,7 @@ export function mountAsk({ load = loadAskPlaces, site = '' } = {}) {
   if (document.getElementById('sfAsk')) return;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const btn = document.createElement('button');
-  btn.className = 'ask-btn'; btn.type = 'button'; btn.textContent = 'Ask Strong Foodie'; btn.setAttribute('aria-haspopup', 'dialog');
+  btn.className = 'ask-btn'; btn.type = 'button'; btn.innerHTML = '<svg class="ask-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><span class="ask-tx">Ask Strong Foodie</span>'; btn.setAttribute('aria-haspopup', 'dialog');
   const box = document.createElement('section');
   box.className = 'ask'; box.id = 'sfAsk'; box.hidden = true;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ask Strong Foodie');

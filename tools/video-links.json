@@ -1,0 +1,9 @@
+{
+  "_": "Videos linked to a place by hand: collection/id of the place, the link and the day it was posted. The admin field 'Video van je bezoek' wins over this file.",
+  "links": [
+    { "key": "reviews/aV7neu8odXP0dotTMdZz", "video": "https://www.youtube.com/shorts/d5A4u7uXHzk", "date": "2026-12-28" },
+    { "key": "reviews/ixFdSSrfLTc46Jhe9pCM", "video": "https://www.youtube.com/shorts/up5gJB9A2lI", "date": "2026-12-24" },
+    { "key": "reviews/Nvoipq3Cb0m164DY68v5", "video": "https://www.tiktok.com/@strongfoodie/video/7714717182055157025", "date": "2026-12-01" },
+    { "key": "reviews/Hf9gwbI6jGUcwmGz4xxB", "video": "https://www.tiktok.com/@strongfoodie/video/7701298835972246806", "date": "2026-10-27" }
+  ]
+}

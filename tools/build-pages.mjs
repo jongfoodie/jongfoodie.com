@@ -21,6 +21,7 @@ import {
   destinations, applyListEdits, buildLists, placeKey, normaliseDish, byQuality, LIST_CATS, toDate, starStr,
 } from '../js/sf-core.js';
 import { pickTopPicks, pickFeatured } from '../js/sf-toppicks.js';
+import { CHANNEL, parseFeed, joinVideos } from './videos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.FIRESTORE_BASE || 'https://firestore.googleapis.com/v1/projects/jongfoodie/databases/(default)/documents';
@@ -187,8 +188,40 @@ function loadSharp() {
   catch (e) { console.log('Small photos skipped (sharp not available):', e.message); return null; }
 }
 const exists = f => stat(f).then(() => true, () => false);
+let sharpOnce;
+const getSharp = () => (sharpOnce === undefined ? (sharpOnce = loadSharp()) : sharpOnce);
+
+// ── A share image for a place without a photo ─────────────────────────────
+// Name, stars and town on a dark card (1200 x 630), instead of the same logo for
+// every place. Only for link previews: the page itself never shows it as a photo.
+function cardLines(name, max = 24) {
+  const lines = [''];
+  for (const w of String(name).split(/\s+/)) {
+    const last = lines[lines.length - 1];
+    if (last && (last + ' ' + w).length > max) lines.push(w); else lines[lines.length - 1] = (last + ' ' + w).trim();
+  }
+  if (lines.length > 3) { lines.length = 3; lines[2] += '…'; }
+  return lines;
+}
+async function shareCard(p) {
+  const sharp = getSharp();
+  if (!sharp) return '';
+  try {
+    const lines = cardLines(p.name), size = lines.length > 2 ? 68 : 80, top = 300 - (lines.length - 1) * size * 0.58;
+    const where = [p.town, p.destination, p.country].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 2).join(', ');
+    const star = (x, on) => `<path transform="translate(${x} 430) scale(1.9)" fill="${on ? '#F2B441' : '#5A4A33'}" d="M12 0l3.5 7.8 8.5.9-6.4 5.7 1.9 8.4L12 18.4l-7.5 4.4 1.9-8.4L0 8.7l8.5-.9z"/>`;
+    const stars = !p.member && p.rating ? [0, 1, 2, 3, 4].map(i => star(80 + i * 58, p.rating >= i + 0.75)).join('') + `<text x="386" y="468" font-size="42" font-weight="700" fill="#F2B441">${score(p.rating)}/5</text>` : '';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="'DejaVu Sans', Arial, sans-serif"><rect width="1200" height="630" fill="#1A1208"/><rect width="16" height="630" fill="#D4521A"/>
+      <text x="80" y="110" font-size="34" font-weight="700" fill="#fff">Strong <tspan fill="#E8703A">Foodie</tspan></text>
+      <g font-family="'DejaVu Serif', Georgia, serif" font-weight="700" fill="#fff" font-size="${size}">${lines.map((l, i) => `<text x="78" y="${Math.round(top + i * size * 1.16)}">${text(l)}</text>`).join('')}</g>
+      ${stars}<text x="80" y="560" font-size="32" fill="#CDBFA9">${text(where)}</text></svg>`;
+    const file = `og/card-${p.coll}-${p.id}.jpg`;
+    await sharp(Buffer.from(svg)).jpeg({ quality: 86 }).toFile(path.join(ROOT, file));
+    return `${SITE}/${file}`;
+  } catch (e) { console.log('Share card skipped:', p.name, e.message); return ''; }
+}
 async function makeSmallPhotos() {
-  const sharp = loadSharp();
+  const sharp = getSharp();
   if (!sharp) return;
   let made = 0, kept = 0, skipped = 0;
   const small = (from, to) => sharp(from).rotate()
@@ -202,7 +235,7 @@ async function makeSmallPhotos() {
   await mkdir(ogOut, { recursive: true });
   for (const f of await readdir(ogDir, { withFileTypes: true })) {
     const m = f.isFile() && /^([A-Za-z0-9_-]+)\.(jpe?g|png|webp)$/i.exec(f.name);
-    if (!m) continue;
+    if (!m || m[1].startsWith('card-')) continue;
     try { await small(path.join(ogDir, f.name), path.join(ogOut, m[1] + '.jpg')); names.push(m[1]); made++; }
     catch (e) { skipped++; console.log('Small photo skipped:', 'og/' + f.name, e.message); }
   }
@@ -424,6 +457,25 @@ async function writePage(url, html) {
   await writeFile(path.join(dir, 'index.html'), html);
 }
 
+// ── videos.json: the video of a visit, per place (js/sf-videos.js, and the app) ──
+async function writeVideos(entries, urls, images) {
+  try {
+    const read = f => readFile(path.join(ROOT, f), 'utf8').then(JSON.parse).catch(() => ({}));
+    const [hand, old] = await Promise.all([read('tools/video-links.json'), read('videos.json')]);
+    // YouTube not reachable: the videos found before stay.
+    const feed = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`, { signal: AbortSignal.timeout(15000) })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(parseFeed)
+      .catch(e => { console.log('YouTube not read:', e.message); return []; });
+    const byKey = new Map(entries.map(e => [`${e.place.coll}/${e.place.id}`, e.place]));
+    const videos = joinVideos({ entries, byHand: hand.links || [], feed, before: old.videos || [] }).filter(v => urls[v.key]).map(v => {
+      const p = byKey.get(v.key);
+      return { ...v, name: p.name, url: urls[v.key], where: p.town || p.destination || p.country || '', rating: p.rating || 0, cat: p.cat, emoji: p.emoji, photo: images.get(v.key) || '' };
+    });
+    await writeFile(path.join(ROOT, 'videos.json'), JSON.stringify({ version: 1, videos }, null, 1) + '\n');
+    console.log(`Videos: ${videos.map(v => v.name).join(', ')}`);
+  } catch (e) { console.log('Videos not written:', e.message); }
+}
+
 // ── Build ─────────────────────────────────────────────────────────────────
 async function main() {
   const now = new Date();
@@ -483,7 +535,7 @@ async function main() {
 
   // Places. p/ids.json maps "collection/id" to the pretty address, so plek.html?c=…&id=…
   // (links inside the app and admin) can send people and Google to the real page (6 Dec 2026).
-  const prettyIds = {};
+  const prettyIds = {}, imageOf = new Map();
   for (const { place: p, raw } of entries) {
     // An id with odd characters gets no page of its own; 404.html still finds it.
     if (!/^[A-Za-z0-9_-]+$/.test(p.id)) continue;
@@ -495,13 +547,15 @@ async function main() {
     const title = fitTitle(where ? `${p.name}, ${where}${rev}` : '', `${p.name}${rev}`);
     const lead = p.rating ? `Rated ${score(p.rating)}/5 by Strong Foodie. ` : (p.member ? `Spot added by ${p.author}, a Strong Foodie member. ` : '');
     const image = await ogImage(p.photos[0], `${p.coll}-${p.id}`);
-    await writePage(url, makePage(plek, { title, description: placeDescription(p, lead), canonical: SITE + url, image, type: 'article', params: { c: p.coll, id: p.id },
+    await writePage(url, makePage(plek, { title, description: placeDescription(p, lead), canonical: SITE + url, image: image || await shareCard(p), type: 'article', params: { c: p.coll, id: p.id },
       ld: placeLd(p, raw, SITE + url, image), pre: placePre(p, raw, image), slot: SLOTS.plek }));
+    if (image) imageOf.set(`${p.coll}/${p.id}`, image);
     changedOf.set(p, toDate(raw.updatedAt) || p.created);
     sitemap.push({ loc: SITE + url, lastmod: day(changedOf.get(p)), priority: p.member ? '0.5' : '0.7' });
     prettyIds[`${p.coll}/${p.id}`] = url;
   }
   await writeFile(path.join(ROOT, 'p', 'ids.json'), JSON.stringify(prettyIds) + '\n');
+  await writeVideos(entries, prettyIds, imageOf);
 
   // Destinations
   const dests = destinations(all);

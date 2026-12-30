@@ -78,6 +78,12 @@
   .video-title { font-family: 'Playfair Display', serif; font-size: 16px; line-height: 1.3; margin-bottom: 0.5rem; }
   .video-meta { font-size: 12px; color: var(--muted); }
 
+  .videos-note { color: var(--muted); font-size: 14px; margin: -0.5rem 0 1.25rem; }
+  .sfv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 1.25rem 1rem; margin-bottom: 3rem; }
+  .video-link { display: flex; align-items: center; gap: 0.9rem; padding: 1rem; color: var(--ink); text-decoration: none; line-height: 1.4; }
+  .video-link strong { display: block; } .video-link small { color: var(--muted); font-size: 13px; }
+  .video-link .vl-ic { flex: 0 0 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
   .youtube-cta { background: var(--ink); color: #fff; border-radius: 16px; padding: 2.5rem; text-align: center; margin-bottom: 3rem; }
   .youtube-cta h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 0.75rem; }
   .youtube-cta p { color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 1.5rem; }
@@ -90,6 +96,7 @@
     .nav-links { display: none; }
   }
 
+  @media (max-width: 600px) { .nav-logo svg { display: none; } .nav-logo > span { white-space: nowrap; } }
   .hamburger { display: none; cursor: pointer; background: none; border: none; padding: 6px; font-size: 22px; color: var(--ink); }
   @media (max-width: 600px) { .nav-links { display: none !important; } .hamburger { display: flex !important; } }
   .mobile-nav { display: none; position: fixed; top: 60px; left: 0; right: 0; background: var(--warm-white); border-bottom: 1px solid var(--border); z-index: 9999; flex-direction: column; padding: 1rem 1.5rem; gap: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
@@ -192,35 +199,21 @@
 
 <div class="wrapper">
 
-  <p class="section-label">Latest Video</p>
-  <div class="featured-video">
-    <div class="featured-video-frame">
-      <iframe src="https://www.youtube.com/embed/P8JpssKXayY" title="Strong Foodie Latest Video" allowfullscreen></iframe>
-    </div>
-    <div class="featured-video-info">
-      <span class="featured-badge">Latest</span>
-      <h2>Strong Foodie: Latest Restaurant Visit</h2>
-      <p>Real eats. Honest reviews. Watch Merdan visit Amsterdam's best spots and give his verdict.</p>
-    </div>
-  </div>
+  <p class="section-label">Reviews with a video</p>
+  <p class="videos-note">Tap a place for the video, the score and the full review.</p>
+  <div class="sfv-grid" id="videoGrid"><p class="videos-note">Loading…</p></div>
 
-  <p class="section-label">More Videos</p>
+  <p class="section-label">Longer videos</p>
   <div class="videos-grid">
-    <div class="video-card">
-      <div class="video-frame">
-        <iframe src="https://www.youtube.com/embed/tQZHmhSHaQk" title="Strong Foodie Video" allowfullscreen></iframe>
-      </div>
-      <div class="video-body">
-        <h3 class="video-title">Strong Foodie Restaurant Review</h3>
-        <p class="video-meta">Strong Foodie · Amsterdam</p>
-      </div>
-    </div>
+    <a class="video-card video-link" href="https://www.youtube.com/watch?v=P8JpssKXayY" target="_blank" rel="noopener"><span class="vl-ic" aria-hidden="true">▶</span><span><strong>Rollende Keukens, Amsterdam</strong><small>Food truck festival · on YouTube ↗</small></span></a>
+    <a class="video-card video-link" href="https://www.youtube.com/watch?v=tQZHmhSHaQk" target="_blank" rel="noopener"><span class="vl-ic" aria-hidden="true">▶</span><span><strong>Maijard: the breakfast menu</strong><small>Amsterdam · on YouTube ↗</small></span></a>
   </div>
 
   <div class="youtube-cta">
     <h2>Watch More on YouTube</h2>
-    <p>Subscribe to Strong Foodie for weekly restaurant visits, hidden gems, and honest reviews from Amsterdam and beyond.</p>
+    <p>Restaurant visits, hidden gems and honest reviews from Amsterdam and beyond.</p>
     <a href="https://www.youtube.com/@Strongfoodie" target="_blank" class="btn-youtube">▶ Subscribe on YouTube</a>
+    <p style="margin:1rem 0 0;"><a href="https://www.tiktok.com/@strongfoodie" target="_blank" rel="noopener" style="color:#fff;">Or follow on TikTok ↗</a></p>
   </div>
 
 </div>
@@ -302,6 +295,14 @@ function declineCookies(){
   localStorage.setItem('jf_cookie_consent','declined');
   document.getElementById('cookieBanner').style.display='none';
 }
+</script>
+<script type="module">
+  import { loadVideos, videoCard, videoStyles } from "./js/sf-videos.js?v=1";
+  // Newest first, with the places that have a photo on top.
+  const all = await loadVideos(), list = [...all.filter(v => v.photo), ...all.filter(v => !v.photo)];
+  const grid = document.getElementById('videoGrid');
+  videoStyles();
+  grid.innerHTML = list.length ? list.map(videoCard).join('') : '<p class="videos-note">The videos could not load. Watch them on <a href="https://www.youtube.com/@Strongfoodie">YouTube</a> or <a href="https://www.tiktok.com/@strongfoodie">TikTok</a>.</p>';
 </script>
 <script type="module" src="js/sf-account-nav.js?v=4"></script>
 </body>

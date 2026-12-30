@@ -1296,6 +1296,20 @@
     group.insertAdjacentElement('afterend', box);
     cfg.fields[p + 'Video'] = 'reviewVideo';
   });
+  // ── WAT KON BETER (30 Dec 2026) ───────────────────────────────────────
+  // One field between the review and the video. Saves as couldBeBetter; the place page
+  // shows it as "What could be better". What to order and the price have their own fields.
+  Object.values(EDIT_CONFIG).forEach(cfg => {
+    const p = cfg.prefix, review = document.getElementById(p + 'Review');
+    if (!review || document.getElementById(p + 'Better')) return;
+    const box = document.createElement('div');
+    box.className = 'form-group';
+    box.innerHTML = `<label class="form-label" for="${p}Better">Wat kon beter? (mag leeg, in het Engels)</label>
+      <input class="form-input" type="text" id="${p}Better" maxlength="400" placeholder="Bijvoorbeeld: The fries were cold" style="margin-top:6px;">
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Komt als "What could be better" onder je review. Vul ook de prijs en het gerecht in: dat zoeken bezoekers het meest.</p>`;
+    (review.closest('.form-group') || review.parentElement).insertAdjacentElement('afterend', box);
+    cfg.fields[p + 'Better'] = 'couldBeBetter';
+  });
   // ── GO FOR (23 Nov 2026) ──────────────────────────────────────────────
   // Chips under the video field: what the place is good for. Saves as goFor (keys from
   // js/sf-gofor.js); the place page shows "Go for: …" under the score.
@@ -1677,6 +1691,8 @@
     const data = { ...autofillExtras(prefix), ...formData };
     const video = videoOf(prefix);
     if (video !== null) data.reviewVideo = video;
+    const better = document.getElementById(prefix + 'Better');
+    if (better) data.couldBeBetter = better.value.trim().slice(0, 400);
     const goFor = goForOf(prefix);
     if (goFor !== null) data.goFor = goFor;
     const otUrl = opentableOf(prefix);
@@ -1707,6 +1723,8 @@
       clearAutofill(prefix);
       const vEl = document.getElementById(prefix + 'Video');
       if (vEl) vEl.value = '';
+      const bEl = document.getElementById(prefix + 'Better');
+      if (bEl) bEl.value = '';
       setGoFor(prefix, []);
       return { updated: false, id: added.id };
     }

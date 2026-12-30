@@ -1077,6 +1077,13 @@
   .door-btn { background: var(--accent, #D4521A); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 22px; min-height: 36px; display: inline-flex; align-items: center; }
   .door-btn:hover { background: #b8401a; }
   .door-link { color: var(--accent, #D4521A); text-decoration: none; font-size: 13px; font-weight: 600; }
+  /* Phone: destinations and member spots are rows to swipe, and what is also in the menu or
+     higher on the page (categories, featured review) is left out, so the page stays short. */
+  @media (max-width: 700px) {
+    #destGrid, #memberGrid { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 0.85rem; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+    #destGrid > *, #memberGrid > * { flex: 0 0 238px; scroll-snap-align: start; }
+    #featuredLabel, #featuredCard, #catWidget { display: none; }
+  }
   @media (max-width: 700px) { .doors { grid-template-columns: 1fr; gap: 0.75rem; } .door { padding: 1.05rem 1.1rem; } .door-title { font-size: 19px; } }
 </style>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
@@ -1225,31 +1232,17 @@
 <!-- MAIN -->
 <div class="site-wrapper">
   <main>
-    <!-- TWO DOORS: who is this for (idea from zendiq.ai "For traders / For agents" and Rewired, ch. 16 and 35) -->
-    <div class="doors">
-      <div class="door">
-        <p class="door-kicker">For food lovers</p>
-        <p class="door-title">The short list, <em>in your pocket.</em></p>
-        <p class="door-text">Save places, see what's open now and plan a meetup. Free on iPhone.</p>
-        <div class="door-actions"><a class="door-btn" href="https://apps.apple.com/app/id6799647380" target="_blank" rel="noopener">📱 Get the app</a><a class="door-link" href="best.html">Best of lists →</a></div>
-      </div>
-      <div class="door door-dark">
-        <p class="door-kicker">For restaurants</p>
-        <p class="door-title">Reviewed? <em>Show it.</em></p>
-        <p class="door-text">Get your badge and QR sticker, claim your place and reply to reviews. A score is never for sale.</p>
-        <div class="door-actions"><a class="door-btn" href="for-restaurants.html">For restaurants →</a></div>
-      </div>
-    </div>
-
-
-
-
-
-
     <!-- TOP PICKS: a new selection of top-rated places every month -->
     <p class="section-label" id="topLabel">Top picks this month</p>
     <p class="section-sub">Four of our highest-rated places. A new selection every month.</p>
     <div class="top-grid" id="topGrid"></div>
+
+    <!-- SEEN IN THE VIDEO: places with a video of the visit (videos.json, js/sf-videos.js) -->
+    <section id="seenBox" hidden style="margin-bottom:2.5rem;">
+      <p class="section-label">Seen in the video</p>
+      <div class="sfv-row"></div>
+      <p style="margin-top:0.5rem;"><a href="videos.html" style="color:var(--accent);text-decoration:none;font-weight:500;font-size:14px;">All videos →</a></p>
+    </section>
 
     <!-- ADS: paid placements, always labelled (admin-ads.html, js/sf-promos.js) -->
     <div id="adBlock" hidden>
@@ -1276,7 +1269,7 @@
     </div>
 
     <!-- FEATURED -->
-    <p class="section-label">Featured Review</p>
+    <p class="section-label" id="featuredLabel">Featured Review</p>
     <div class="featured-card" id="featuredCard">
       <div class="featured-img bg-cafe" style="font-size:72px;">🍽️</div>
       <div class="featured-body">
@@ -1299,6 +1292,22 @@
 
     <!-- HIGHLIGHTS: photos and videos members post in the app (js/sf-highlights.js) -->
     <div id="hlHome" hidden></div>
+
+    <!-- TWO DOORS: who is this for (idea from zendiq.ai "For traders / For agents" and Rewired, ch. 16 and 35) -->
+    <div class="doors">
+      <div class="door">
+        <p class="door-kicker">For food lovers</p>
+        <p class="door-title">The short list, <em>in your pocket.</em></p>
+        <p class="door-text">Save places, see what's open now and plan a meetup. Free on iPhone.</p>
+        <div class="door-actions"><a class="door-btn" href="https://apps.apple.com/app/id6799647380" target="_blank" rel="noopener">📱 Get the app</a><a class="door-link" href="best.html">Best of lists →</a></div>
+      </div>
+      <div class="door door-dark">
+        <p class="door-kicker">For restaurants</p>
+        <p class="door-title">Reviewed? <em>Show it.</em></p>
+        <p class="door-text">Get your badge and QR sticker, claim your place and reply to reviews. A score is never for sale.</p>
+        <div class="door-actions"><a class="door-btn" href="for-restaurants.html">For restaurants →</a></div>
+      </div>
+    </div>
 
     <!-- MEETUPS BANNER (was the "Strong Hotel is here!" banner) -->
     <div class="meet-banner">
@@ -1352,7 +1361,7 @@
     </div>
 
     <!-- CATEGORIES (counts come from the same database as the app) -->
-    <div class="sidebar-widget">
+    <div class="sidebar-widget" id="catWidget">
       <p class="widget-title">Browse by category</p>
       <div class="cat-list" id="catList">
         <a class="cat-row" href="reviews.html" data-cat="eat"><span class="cat-ico" style="background:#FBF3EF;">🍽️</span>Eat<span class="cat-count"></span></a>
@@ -1555,6 +1564,7 @@
   import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { CATS, esc, fold, starStr, placeUrl, loadPlaces, destinations, loadLists, byQuality, miniCard, photoTools, normalise, isPublished } from "./js/sf-places.js?v=7";
   import { highlightsRow } from "./js/sf-highlights.js?v=9";
+  import { videoRow } from "./js/sf-videos.js?v=1";
   import { loadHome, loadPromos, adsFor, adCard } from "./js/sf-promos.js?v=1";
   import { openSurprise } from "./js/sf-surprise.js?v=2";
   import { loadOpenings, openingsWithPlaces, openingCard } from "./js/sf-openings.js?v=1";
@@ -1607,6 +1617,8 @@
     const featuredId = home.highlightId && (!until || until > new Date()) ? home.highlightId : '';
     highlightsRow(db, document.getElementById('hlHome'), { title: 'Latest highlights', max: 12, featuredId });
   });
+
+  videoRow(document.getElementById('seenBox'), 8);
 
   // ══ HOMEPAGE DATA ══════════════════════════════════════════════════════
   // Every section below (stats, featured, top picks, destinations, latest,
@@ -1910,7 +1922,8 @@
   }
 
   // ── Latest / tag / search results grid
-  const PAGE = 8;
+  // A phone shows one card per row: start with fewer, "Load more" has the rest.
+  const PAGE = matchMedia('(max-width: 700px)').matches ? 4 : 8;
   let list = [], shown = 0;
   function showList(items, label, scroll) {
     list = items; shown = 0;
@@ -2173,6 +2186,6 @@ function declineCookies(){
 </script>
 <script type="module" src="js/sf-account-nav.js?v=4"></script>
 <script src="js/sf-nl-prompt.js?v=1" defer></script>
-<script type="module">import { mountAsk } from "/js/sf-ask.js?v=1"; mountAsk();</script>
+<script type="module">import { mountAsk } from "/js/sf-ask.js?v=2"; mountAsk();</script>
 </body>
 </html>
