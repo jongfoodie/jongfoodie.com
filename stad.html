@@ -489,9 +489,9 @@
       <div class="app-note">📍 Been somewhere in ${esc(d.name)} that is missing? <a href="add.html">Add it here</a> or in the <strong>Strong Foodie app</strong>. Places members add show up on this page too.</div>
 
       <div class="nl-card">
-        <div><p class="nl-h">New places in ${esc(d.name)}, by email</p><p class="nl-p">New reviews and what I'm building. Free, on Substack. No spam, unsubscribe anytime.</p></div>
-        <form class="nl-row" action="https://strongfoodie.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','sign_up',{method:'newsletter'})">
-          <input type="email" name="email" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>
+        <div><p class="nl-h">Honest food tips, by email</p><p class="nl-p">One place to try, one that missed. Every Friday, free. Unsubscribe anytime.</p></div>
+        <form class="nl-row" action="https://app.kit.com/forms/10411507/subscriptions" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','sign_up',{method:'newsletter'})">
+          <input type="email" name="email_address" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>
           <button class="btn" type="submit">Subscribe</button>
         </form>
       </div>`;
@@ -698,7 +698,7 @@
           <a href="https://www.instagram.com/strongfoodie_/" target="_blank" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">📸 Instagram</a>
           <a href="https://www.youtube.com/@Strongfoodie" target="_blank" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">▶ YouTube</a>
 <a href="https://www.tiktok.com/@strongfoodie" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">🎵 TikTok</a>
-<a href="https://strongfoodie.substack.com" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">✉️ Newsletter</a>
+<a href="/newsletter.html" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">✉️ Newsletter</a>
         </div>
       </div>
     </div>
@@ -737,7 +737,7 @@ function declineCookies(){
 }
 </script>
 <script type="module" src="js/sf-account-nav.js?v=4"></script>
-<script src="js/sf-nl-prompt.js?v=1" defer></script>
+<script src="js/sf-nl-prompt.js?v=2" defer></script>
 <script type="module">import { mountAsk } from "/js/sf-ask.js?v=2"; mountAsk();</script>
 </body>
 </html>

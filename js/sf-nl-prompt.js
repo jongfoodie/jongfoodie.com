@@ -6,9 +6,9 @@
 // the current page for at least 10 seconds.
 //
 // - "No thanks" or ×: not again for 30 days.
-// - Subscribed, or came from Substack: never again on this browser.
+// - Subscribed, or came from the newsletter: never again on this browser.
 // - Never while the cookie banner, a search dropdown or a text field is in use.
-// - The email goes to Substack (strongfoodie.substack.com), like the form on Home.
+// - The email goes to Kit (form 10411507), like the form on Home.
 // - Stored on the device: localStorage "sf_nl" = place pages seen, seconds, and
 //   the choice. Nothing is sent anywhere until the visitor subscribes.
 (function () {
@@ -18,11 +18,12 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
   var q = new URLSearchParams(location.search);
-  if (/substack/i.test(q.get('utm_source') || '') || /substack\.com/i.test(document.referrer)) { st.done = 'reader'; save(); }
+  if (/^(kit|convertkit|substack)$/i.test(q.get('utm_source') || '')) { st.done = 'reader'; save(); }
   if (st.done) return;
   if (st.snooze && Date.now() < st.snooze) return;
 
   var path = location.pathname;
+  if (/\/newsletter(\.html|\/)$/.test(path)) return; // that page has its own form
   if (/^\/p\/[^/]+\/?$/.test(path) || /\/plek\.html$/.test(path)) { st.places = (st.places || 0) + 1; save(); }
 
   var onPage = 0, shown = false;
@@ -70,9 +71,9 @@
     el.innerHTML =
       '<button class="sf-nlp-x" type="button" aria-label="Close">×</button>' +
       '<p class="sf-nlp-t" id="sfNlpT">Like what you see?</p>' +
-      '<p class="sf-nlp-p">New reviews and what I\'m building, by email. Free, on Substack.</p>' +
-      '<form action="https://strongfoodie.substack.com/api/v1/free?nojs=true" method="post" target="_blank">' +
-      '<input type="email" name="email" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>' +
+      '<p class="sf-nlp-p">One place to try, one that missed. By email every Friday, free.</p>' +
+      '<form action="https://app.kit.com/forms/10411507/subscriptions" method="post" target="_blank">' +
+      '<input type="email" name="email_address" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>' +
       '<button type="submit">Subscribe</button></form>' +
       '<button class="sf-nlp-no" type="button">No thanks</button>';
     document.body.appendChild(el);

@@ -45,7 +45,6 @@
     "https://www.instagram.com/strongfoodie_/",
     "https://www.youtube.com/@Strongfoodie",
     "https://www.tiktok.com/@strongfoodie",
-    "https://strongfoodie.substack.com",
     "https://apps.apple.com/app/id6799647380"
   ]
 }
@@ -1089,7 +1088,7 @@
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
 <script>
-  // The old Mailchimp popup is gone: the newsletter is on Substack now, and
+  // The old Mailchimp popup is gone: the newsletter is on Kit now, and
   // js/sf-nl-prompt.js asks for an email only after the visitor has looked around.
   function loadMailchimp() {}
 </script>
@@ -1391,15 +1390,15 @@
     <!-- NEWSLETTER -->
     <div class="newsletter-widget">
       <p class="widget-title">Strong Foodie by email</p>
-      <p>New reviews and what I'm building, straight to your inbox. Free, on Substack.</p>
-      <!-- The newsletter is on Substack (strongfoodie.substack.com). Substack opens in a new tab to confirm. -->
-      <form class="nl-form" id="nlSubstack" action="https://strongfoodie.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','sign_up',{method:'newsletter'})">
+      <p>One place to try, one that missed. Every Friday, free.</p>
+      <!-- The newsletter is on Kit (form 10411507). Kit opens in a new tab to confirm. -->
+      <form class="nl-form" id="nlKit" action="https://app.kit.com/forms/10411507/subscriptions" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','sign_up',{method:'newsletter'})">
         <div class="nl-input-row">
-          <input class="nl-input" type="email" name="email" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>
+          <input class="nl-input" type="email" name="email_address" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>
           <button class="btn-green" type="submit">Subscribe</button>
         </div>
       </form>
-      <p class="nl-note">No spam. Unsubscribe anytime. <a href="https://strongfoodie.substack.com" target="_blank" rel="noopener">Read it on Substack</a> · <a href="privacy.html">Privacy</a></p>
+      <p class="nl-note">No spam. Unsubscribe anytime. <a href="newsletter.html">What you get</a> · <a href="privacy.html">Privacy</a></p>
     </div>
   </aside>
 </div>
@@ -2143,7 +2142,7 @@
           <a href="https://www.instagram.com/strongfoodie_/" target="_blank" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">📸 Instagram</a>
           <a href="https://www.youtube.com/@Strongfoodie" target="_blank" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">▶ YouTube</a>
 <a href="https://www.tiktok.com/@strongfoodie" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">🎵 TikTok</a>
-<a href="https://strongfoodie.substack.com" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">✉️ Newsletter</a>
+<a href="/newsletter.html" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">✉️ Newsletter</a>
           <a href="https://www.linkedin.com/in/merdan-koc-8117a1211/" target="_blank" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;">💼 LinkedIn</a>
         </div>
       </div>
@@ -2185,7 +2184,7 @@ function declineCookies(){
 }
 </script>
 <script type="module" src="js/sf-account-nav.js?v=4"></script>
-<script src="js/sf-nl-prompt.js?v=1" defer></script>
+<script src="js/sf-nl-prompt.js?v=2" defer></script>
 <script type="module">import { mountAsk } from "/js/sf-ask.js?v=2"; mountAsk();</script>
 </body>
 </html>

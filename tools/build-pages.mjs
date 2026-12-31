@@ -28,7 +28,7 @@ const BASE = process.env.FIRESTORE_BASE || 'https://firestore.googleapis.com/v1/
 const CATALOG = Object.keys(CATS).map(k => CATS[k].coll);
 const GENERATED = ['p', 'stad', 'best', 'guide', 'list', 'og', 'links', 'press', 'kit'];
 // Short addresses for an Instagram bio, a business card or a sticker: strongfoodie.com/links
-const SHORT = [['links', 'links.html'], ['press', 'press.html'], ['kit', 'kit.html'], ['best', 'best.html']];
+const SHORT = [['links', 'links.html'], ['press', 'press.html'], ['kit', 'kit.html'], ['best', 'best.html'], ['newsletter', 'newsletter.html']];
 const day = d => d ? d.toISOString().slice(0, 10) : '';
 // The newest change among some places, so a page's date only moves when its places do.
 const newest = (places, changedOf) => day(places.map(changedOf).filter(Boolean).sort((a, b) => b - a)[0]);
@@ -704,7 +704,7 @@ async function main() {
   const fixed = [
     ['', '1.0'], ['reviews.html', '0.9'], ['drink.html', '0.9'], ['shop.html', '0.8'], ['culture.html', '0.8'], ['health.html', '0.8'],
     ['hotel.html', '0.9'], ['stad.html', '0.9'], ['best.html', '0.9'], ['guides.html', '0.8'], ['battle.html', '0.6'], ['map.html', '0.7'], ['community.html', '0.7'],
-    ['videos.html', '0.6'], ['about.html', '0.6'], ['for-restaurants.html', '0.6'], ['press.html', '0.5'], ['links.html', '0.5'], ['privacy.html', '0.3'],
+    ['videos.html', '0.6'], ['about.html', '0.6'], ['for-restaurants.html', '0.6'], ['press.html', '0.5'], ['links.html', '0.5'], ['newsletter.html', '0.6'], ['privacy.html', '0.3'],
   ].map(([p, priority]) => ({ loc: `${SITE}/${p}`, lastmod: '', priority }));
   const urls = fixed.concat(sitemap);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url>\n    <loc>${text(u.loc)}</loc>\n    ${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>\n    ` : ''}<priority>${u.priority}</priority>\n  </url>`).join('\n')}\n</urlset>\n`;
