@@ -8,7 +8,7 @@
 // - "No thanks" or ×: not again for 30 days.
 // - Subscribed, or came from the newsletter: never again on this browser.
 // - Never while the cookie banner, a search dropdown or a text field is in use.
-// - The email goes to Kit (form 10411507), like the form on Home.
+// - The email goes to Kit (form 10411670), like the form on Home.
 // - Stored on the device: localStorage "sf_nl" = place pages seen, seconds, and
 //   the choice. Nothing is sent anywhere until the visitor subscribes.
 (function () {
@@ -72,7 +72,7 @@
       '<button class="sf-nlp-x" type="button" aria-label="Close">×</button>' +
       '<p class="sf-nlp-t" id="sfNlpT">Like what you see?</p>' +
       '<p class="sf-nlp-p">One place to try, one that missed. By email every Friday, free.</p>' +
-      '<form action="https://app.kit.com/forms/10411507/subscriptions" method="post" target="_blank">' +
+      '<form action="https://app.kit.com/forms/10411670/subscriptions" method="post" target="_blank">' +
       '<input type="email" name="email_address" autocomplete="email" placeholder="your@email.com" aria-label="Your email address" required>' +
       '<button type="submit">Subscribe</button></form>' +
       '<button class="sf-nlp-no" type="button">No thanks</button>';
