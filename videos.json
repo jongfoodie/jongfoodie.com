@@ -2,6 +2,19 @@
  "version": 1,
  "videos": [
   {
+   "key": "reviews/aVtr5RNi7aXhSMdYPHB8",
+   "video": "https://www.youtube.com/shorts/hg6_gegzt6k",
+   "date": "2026-12-31",
+   "source": "youtube",
+   "name": "Izakaya Amsterdam",
+   "url": "/p/izakaya-amsterdam-aVtr5RNi7aXhSMdYPHB8/",
+   "where": "Amsterdam",
+   "rating": 5,
+   "cat": "eat",
+   "emoji": "🍽️",
+   "photo": "https://strongfoodie.com/images/izakaya-amsterdam.jpg"
+  },
+  {
    "key": "reviews/aV7neu8odXP0dotTMdZz",
    "video": "https://www.youtube.com/shorts/d5A4u7uXHzk",
    "date": "2026-12-28",
