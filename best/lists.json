@@ -63,6 +63,7 @@
    "places": [
     "reviews/x9QF2yqsWHnNFYT8xaro",
     "reviews/W9QELDdyqBTWb0vOTBY8",
+    "reviews/q8jNN8Nqw2HExydrKoW7",
     "reviews/pURRAuQiW9upf0zIsKnI",
     "reviews/7KSOfJoq8aX551vEH4ls",
     "reviews/SlSwyMClb1IlhljbN4yg",
@@ -125,6 +126,23 @@
     "reviews/oQllGqyBpEJfgaz6bQvF",
     "reviews/wIqFSvnI5vZlKyhooz9K",
     "reviews/d1pk2sXlJXdzZDP6Y6yy"
+   ]
+  },
+  {
+   "slug": "brunch-los-angeles",
+   "url": "/best/brunch-los-angeles/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Brunch",
+   "dishKind": "",
+   "dest": "Los Angeles",
+   "destSlug": "los-angeles",
+   "country": "United States",
+   "title": "Best Brunch in Los Angeles",
+   "places": [
+    "reviews/0B3wtVT0GtUHyUydKbNz",
+    "reviews/q8jNN8Nqw2HExydrKoW7",
+    "reviews/QpGCqcCPj99TkqR2nuVa"
    ]
   },
   {
@@ -293,22 +311,6 @@
    "places": [
     "reviews/LEiApv7dDg20qRqPyjMo",
     "reviews/wIqFSvnI5vZlKyhooz9K"
-   ]
-  },
-  {
-   "slug": "brunch-los-angeles",
-   "url": "/best/brunch-los-angeles/",
-   "kind": "tag",
-   "cat": "",
-   "tag": "Brunch",
-   "dishKind": "",
-   "dest": "Los Angeles",
-   "destSlug": "los-angeles",
-   "country": "United States",
-   "title": "Best Brunch in Los Angeles",
-   "places": [
-    "reviews/0B3wtVT0GtUHyUydKbNz",
-    "reviews/QpGCqcCPj99TkqR2nuVa"
    ]
   },
   {
@@ -895,6 +897,21 @@
    "title": "Best City in Los Angeles",
    "places": [
     "hotelreviews/XHBgHGbtRyY4eHjRqW7z"
+   ]
+  },
+  {
+   "slug": "classic-los-angeles",
+   "url": "/best/classic-los-angeles/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Classic",
+   "dishKind": "",
+   "dest": "Los Angeles",
+   "destSlug": "los-angeles",
+   "country": "United States",
+   "title": "Best Classic in Los Angeles",
+   "places": [
+    "reviews/q8jNN8Nqw2HExydrKoW7"
    ]
   },
   {
@@ -1498,6 +1515,21 @@
    ]
   },
   {
+   "slug": "lunch-los-angeles",
+   "url": "/best/lunch-los-angeles/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Lunch",
+   "dishKind": "",
+   "dest": "Los Angeles",
+   "destSlug": "los-angeles",
+   "country": "United States",
+   "title": "Best Lunch Spots in Los Angeles",
+   "places": [
+    "reviews/q8jNN8Nqw2HExydrKoW7"
+   ]
+  },
+  {
    "slug": "luxury-amsterdam",
    "url": "/best/luxury-amsterdam/",
    "kind": "tag",
@@ -1675,6 +1707,21 @@
    "title": "Best Pastries in Los Angeles",
    "places": [
     "reviews/W9QELDdyqBTWb0vOTBY8"
+   ]
+  },
+  {
+   "slug": "patio-los-angeles",
+   "url": "/best/patio-los-angeles/",
+   "kind": "tag",
+   "cat": "",
+   "tag": "Patio",
+   "dishKind": "",
+   "dest": "Los Angeles",
+   "destSlug": "los-angeles",
+   "country": "United States",
+   "title": "Best Patio in Los Angeles",
+   "places": [
+    "reviews/q8jNN8Nqw2HExydrKoW7"
    ]
   },
   {
@@ -2226,6 +2273,7 @@
     "reviews/sKiawQ3Rxhr1gs4VJZ9j",
     "reviews/3USc2cZdzhwysxMKSZwJ",
     "reviews/1qc2f42wltb7XJjRqDdT",
+    "reviews/q8jNN8Nqw2HExydrKoW7",
     "reviews/1kpYd35n0Z59KjvxwhCO",
     "reviews/Hf9gwbI6jGUcwmGz4xxB",
     "reviews/9i1MoYhNTLsp9GGIhYqo",
