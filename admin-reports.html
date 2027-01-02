@@ -62,6 +62,8 @@
   .row-item { background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; display: flex; gap: 0.8rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .row-item p { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
   .row-item small { color: var(--muted); font-size: 12.5px; }
+  .chat-photo { margin: 0.6rem 0; }
+  .chat-photo img { display: block; max-width: 100%; max-height: 420px; border-radius: 10px; border: 1px solid var(--border); }
   .empty { background: var(--warm-white); border: 1px dashed var(--border); border-radius: 14px; padding: 2rem 1rem; text-align: center; color: var(--muted); line-height: 1.6; }
   .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; opacity: 0; transition: all 0.25s; z-index: 100; pointer-events: none; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -248,7 +250,7 @@
         : thread.startsWith('place_') ? 'a place chat' : thread.startsWith('room_') ? 'a room' : 'a chat';
       return `<div class="target"><div>
         <p class="t-title">💬 Message in ${where}</p>
-        <p class="t-text">${esc(t.text || (t.photoUrl ? '(photo)' : ''))}</p>
+        <p class="t-text">${esc(t.kind === 'chatPhoto' ? '(photo)' : t.text || (t.photoUrl ? '(photo)' : ''))}</p>
         <p class="t-by">By ${who(t.authorId || g.ownerId)} · ${esc(ago(toDate(t.createdAt)))}</p></div>
         ${t.photoUrl ? `<div class="thumb"><img data-photo="${esc(t.photoUrl)}" alt="" hidden></div>` : ''}</div>`;
     }
@@ -263,6 +265,34 @@
       <p class="t-title">${who(g.targetId)}</p>
       ${t.bio ? `<p class="t-text">${esc(t.bio)}</p>` : ''}
       <p class="t-by">${esc(t.city || '')}${t.city ? ' · ' : ''}member since ${esc((toDate(t.createdAt) || new Date()).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }))}</p></div></div>`;
+  }
+
+  // A chat photo (app 2.2) is kept in reportPhotos/{thread}_{message}, for an admin
+  // only and for six months. It stays covered until you tap.
+  function chatPhoto(g, i) {
+    const t = targets.get(g.key);
+    if (g.kind !== 'message' || !((t && t.kind === 'chatPhoto') || g.label === 'Chat: Photo')) return '';
+    return `<div class="chat-photo" data-slot="${i}"><button class="btn" type="button" data-photo-of="${i}">Show reported photo</button></div>`;
+  }
+
+  async function showChatPhoto(b, g) {
+    const slot = b.parentElement;
+    b.disabled = true;
+    try {
+      const thread = String(g.coll || '').split('/')[1] || '';
+      const s = await getDoc(doc(db, 'reportPhotos', `${thread}_${g.targetId}`));
+      const d = s.exists() ? s.data() : null;
+      if (!d || !/^[A-Za-z0-9+/=]+$/.test(d.data || '')) { slot.innerHTML = '<p class="t-by">This photo was not kept. It was gone before it was reported.</p>'; return; }
+      const img = new Image();
+      img.alt = 'Reported photo'; img.src = `data:image/jpeg;base64,${d.data}`;
+      const note = document.createElement('p');
+      note.className = 't-by'; note.textContent = d.viewOnce ? 'View-once photo, handed in with the report. Deleted after 6 months.' : 'Copy made when it was reported. Deleted after 6 months.';
+      slot.replaceChildren(img, note);
+    } catch (e) {
+      console.log('Reported photo not loaded:', e.code || e);
+      b.disabled = false;
+      toast(refused(e) ? 'The database refused. Add the rules for reportPhotos in Firebase first.' : 'Did not work. Try again.', true);
+    }
   }
 
   function drawOpen(list, gs) {
@@ -289,12 +319,13 @@
       const newest = g.list.map(r => toDate(r.createdAt)).filter(Boolean).sort((a, b) => b - a)[0];
       return `<article class="rep">
         <div class="rep-head"><span class="pill pill-kind">${esc(KIND[g.kind] || g.kind || 'Report')}</span><strong>${g.list.length} ${g.list.length === 1 ? 'report' : 'reports'}</strong>${newest ? ' · newest ' + esc(ago(newest)) : ''}</div>
-        ${preview(g)}
+        ${preview(g)}${chatPhoto(g, i)}
         <ul class="why">${g.list.map(r => `<li><b>${esc(REASON[r.reason] || r.reason || 'Report')}</b> <small>· by ${who(r.reporterId)} · ${esc(ago(toDate(r.createdAt)))}</small>${r.note ? `<q>${esc(r.note)}</q>` : ''}</li>`).join('')}</ul>
         <div class="actions">${buttons.join('')}</div>
       </article>`;
     }).join('');
     hydratePhotos(list);
+    list.querySelectorAll('[data-photo-of]').forEach(b => b.addEventListener('click', () => showChatPhoto(b, gs[+b.dataset.photoOf])));
     list.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b, gs[+b.dataset.g])));
   }
 
